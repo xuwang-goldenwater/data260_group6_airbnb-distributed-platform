@@ -1,0 +1,18 @@
+2026-11-28 09:46:19,630 INFO [worker-2] booking.worker worker started id=worker-2 group=booking-worker fault=- transient_faults=0
+2026-11-28 09:46:22,533 INFO [worker-2] booking.worker assigned partitions []
+2026-11-28 09:46:25,591 INFO [worker-2] booking.worker assigned partitions [0]
+2026-11-28 09:46:25,814 INFO [worker-2] booking.worker processed reservation_id=res-01M8HM7X2ZCHE0ZA9WR5JCZBV5 outcome=rejected retries=0 partition=0 offset=1030 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8V
+2026-11-28 09:46:25,817 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HM7X2ZCHE0ZA9WR5JCZBV5:v2 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8V
+2026-11-28 09:46:25,818 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1031
+2026-11-28 09:46:25,821 INFO [worker-2] booking.worker processed reservation_id=res-01M8HM7X3JZ75NTF4VAGJW3A9F outcome=rejected retries=0 partition=0 offset=1031 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8Y
+2026-11-28 09:46:25,824 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HM7X3JZ75NTF4VAGJW3A9F:v2 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8Y
+2026-11-28 09:46:25,824 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1032
+2026-11-28 09:46:25,828 INFO [worker-2] booking.worker processed reservation_id=res-01M8HM7X3M3XEGCZEHYN0B5AXS outcome=rejected retries=0 partition=0 offset=1032 trace_id=tr-01M8HM7X2R40B67FBE7X4HP8H7
+2026-11-28 09:46:25,831 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HM7X3M3XEGCZEHYN0B5AXS:v2 trace_id=tr-01M8HM7X2R40B67FBE7X4HP8H7
+2026-11-28 09:46:25,832 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1033
+2026-11-28 09:46:25,835 INFO [worker-2] booking.worker processed reservation_id=res-01M8HM7X3M3XEGCZEHYN0B5AXR outcome=rejected retries=0 partition=0 offset=1033 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8X
+2026-11-28 09:46:25,838 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HM7X3M3XEGCZEHYN0B5AXR:v2 trace_id=tr-01M8HM7X2QMWKFT847FSWZCW8X
+2026-11-28 09:46:25,838 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1034
+2026-11-28 09:46:27,804 INFO [worker-2] booking.worker signal 15: stopping after the current record
+2026-11-28 09:46:27,914 INFO [worker-2] booking.worker revoked partitions [0]
+2026-11-28 09:46:27,915 INFO [worker-2] booking.worker worker stopped id=worker-2

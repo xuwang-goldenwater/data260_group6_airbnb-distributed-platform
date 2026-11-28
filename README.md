@@ -128,3 +128,10 @@ Summary: [reports/performance.md](reports/performance.md)
 - Kafka → Mongo (C): 471.5 records/s with 1 consumer, 585.1 with 3 (3 partitions) → `reports/perf/kafka/`
 - AI (D): debate latency, agent timeout, invalid output, three concurrent debates → `reports/perf/ai/`
 - Search JMeter run (100 threads, 10,000+ rows, B / B+S / B+S+K / B+S+K+Other): **pending**
+UI: `http://127.0.0.1:8006/platform`. Interactive API: `http://127.0.0.1:8006/docs`.
+Run `make test-venv test` for the repository checks; Booking integration checks use the isolated
+`airbnb_booking_test` database (`make booking-test-db`) and skip if it is unavailable.
+Run `make kafka-perf` for the measured Kafka comparison and
+`PYTHONPATH=.:services/platform .venv/bin/python scripts/smoke_platform.py` for live HTTP/Kafka/Mongo verification.
+Performance evidence: [report](reports/performance.md). Contribution and presentation notes:
+[Role C handoff](docs/role_c_handoff.md).

@@ -593,6 +593,15 @@ Errors:
 
 A successful guest-facing request publishes `property.viewed` when an authenticated guest is present.
 
+Guest detail reads queue the event transactionally in the Property outbox. An
+optional `Idempotency-Key: <uuid>` suppresses repeated events for retries of the
+same Guest/property view; existing clients may omit it, creating one view per
+successful request. Reusing a key for another property returns 409. Responses
+to authenticated Guest reads include `Idempotent-Replay`, but always read current
+listing details and enforce current visibility. Anonymous and non-Guest detail
+reads do not emit a Guest view. MySQL/outbox failures prevent a successful Guest
+view response; delivery to Kafka is handled by the existing acknowledged relay.
+
 ## POST `/properties/update`
 
 Updates a property owned by the authenticated host.
@@ -1043,6 +1052,18 @@ If the process fails before the database commit, Kafka may replay the event safe
 A permanently invalid message is moved to the dead-letter topic with the original `trace_id`, event, and failure reason.
 
 # Redis Cache Contract
+
+The implemented public-search cache stores matching active listing rows before
+availability filtering or pagination. Every dated request still calls Booking,
+including cache hits; availability results and final pages are not cached.
+`X-Search-Cache` reports HIT/MISS/BYPASS/FALLBACK/RACE without changing the JSON
+response. Cache keys include validated filters, dates, pagination/sort, dataset
+identity, current MySQL listing revision and a Redis generation. Committed
+version increments invalidate listing data immediately; group `property-cache`
+also consumes listing, availability and review-created events for namespace
+invalidation. Redis errors fall back to MySQL; Booking errors still return 503.
+Service-only `GET /internal/cache/stats` exposes aggregate cache metrics. See
+`services/property/CACHE.md` for configuration, failure semantics and measurements.
 
 The Property Service may cache normalized property-search results and availability lookups.
 

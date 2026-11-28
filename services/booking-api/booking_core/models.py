@@ -69,3 +69,13 @@ def summary_json(row: dict[str, Any], *, host_view: bool = False) -> dict[str, A
     if host_view:
         keys[2:2] = ["guest_id", "guest_count"]
     return {k: _json_value(row[k]) for k in keys}
+
+
+BLOCK_FIELDS = ("block_id", "property_id", "host_id", "start_date", "end_date", "status", "reason", "version",
+                "trace_id", "created_datetime", "updated_datetime")
+
+
+def block_json(row: dict[str, Any]) -> dict[str, Any]:
+    out = {k: _json_value(row[k]) for k in BLOCK_FIELDS}
+    out["nights"] = (row["end_date"] - row["start_date"]).days
+    return out

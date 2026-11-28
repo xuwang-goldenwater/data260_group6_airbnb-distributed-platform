@@ -60,6 +60,26 @@ def events_for_transition(res: dict[str, Any], hist: dict[str, Any], *, producer
     return out
 
 
+def host_block_events(block: dict[str, Any], *, change: str, actor_id: str, trace_id: str, timestamp: Any,
+                      producer: str = "booking-api", attempt: int = 1) -> list[tuple[str, str, dict[str, Any]]]:
+    """property.availability.updated for a host block. `reservation_id` carries the block_id so consumers that
+    require it (e.g. the Property cache invalidator) accept the event; `source` / `block_id` say what it is."""
+    pid, bid = block["property_id"], block["block_id"]
+    nights = [n.isoformat() for n in nights_between(block["start_date"], block["end_date"])]
+    return [(T_AVAILABILITY, pid, envelope.build(
+        event_type=T_AVAILABILITY, trace_id=trace_id, actor_id=actor_id, entity_type="property", entity_id=pid,
+        idempotency_key=f"availability:{bid}:{change}", producer=producer, timestamp=timestamp, attempt=attempt,
+        payload={"property_id": pid, "change": change, "nights": nights, "reservation_id": bid,
+                 "source": "host_block", "block_id": bid}))]
+
+
+def pending_block_events(block: dict[str, Any], *, producer: str, attempt: int = 2) -> list[tuple[str, str, dict[str, Any]]]:
+    """Events still owed for a host block with publish_pending = TRUE (its current status says which)."""
+    change = "held" if block["status"] == "active" else "released"
+    return host_block_events(block, change=change, actor_id=block["host_id"], trace_id=block["trace_id"],
+                             timestamp=block["updated_datetime"], producer=producer, attempt=attempt)
+
+
 def pending_events(res: dict[str, Any], last_hist: dict[str, Any] | None, *, producer: str,
                    attempt: int = 1) -> list[tuple[str, str, dict[str, Any]]]:
     """Events still owed for a row with publish_pending = TRUE."""

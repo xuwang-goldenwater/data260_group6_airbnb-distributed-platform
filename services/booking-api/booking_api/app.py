@@ -206,6 +206,21 @@ def create_app(settings: Settings | None = None, *, db: Database | None = None,
         optional_user(settings, authorization)   # public read; a bad token is still rejected
         return svc().calendar(body)
 
+    # ------------------------------------------------------------------------- host availability blocks
+    @app.post("/availability/block", status_code=201)
+    def block_dates(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
+                    idempotency_key: str | None = Header(None)):
+        return respond(svc().block_dates(user(authorization), body, idempotency_key, _trace(request)))
+
+    @app.post("/availability/unblock")
+    def unblock_dates(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
+                      idempotency_key: str | None = Header(None)):
+        return respond(svc().unblock_dates(user(authorization), body, idempotency_key, _trace(request)))
+
+    @app.post("/availability/list")
+    def list_blocks(body: Any = Depends(json_body), authorization: str | None = Header(None)):
+        return svc().list_blocks(user(authorization), body)
+
     # ------------------------------------------------------------------------- dashboards
     @app.post("/dashboards/guest")
     def dash_guest(body: Any = Depends(json_body), authorization: str | None = Header(None)):

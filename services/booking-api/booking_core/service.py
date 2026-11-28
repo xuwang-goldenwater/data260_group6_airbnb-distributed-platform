@@ -12,12 +12,13 @@ from .clients import AnalyticsClient, PropertyClient, UserClient
 from .config import Settings
 from .dao import availability as avail_dao
 from .dao import history as history_dao
+from .dao import host_blocks as block_dao
 from .dao import idempotency as idem_dao
 from .dao import reservations as res_dao
 from .db import Database, is_duplicate_key, retry_transaction
 from .errors import ApiError, DependencyUnavailable, dependency_unavailable, validation as validation_error
 from .kafka_producer import EventProducer
-from .models import assert_transition, reservation_json, summary_json
+from .models import assert_transition, block_json, reservation_json, summary_json
 from .auth import Actor
 from .timeutil import iso, nights_between, today, utcnow
 
@@ -256,6 +257,96 @@ class BookingService:
                                                  to_date=req.to_date, page=req.page, page_size=req.page_size)
         return {"items": [summary_json(r, host_view=True) for r in items], "page": req.page,
                 "page_size": req.page_size, "total": total}
+
+    # ---------------------------------------------------------------- host availability blocks (spec 5.2, 13.3)
+    def _owned_property(self, actor: Actor, property_id: str) -> dict[str, Any]:
+        self.require_host(actor)
+        prop = self.properties.get(property_id)
+        if prop is None:
+            raise ApiError(404, "PROPERTY_NOT_FOUND", "Property does not exist.", details={"property_id": property_id})
+        if prop["host_id"] != actor.sub:
+            raise ApiError(403, "NOT_PROPERTY_HOST", "Only the property's host can manage its availability.")
+        return prop
+
+    def block_dates(self, actor: Actor, body: Any, idem_key: str | None, trace_id: str) -> Result:
+        """Host blocks nights. Conflict rule: the first transaction to commit a night owns it (primary key on
+        availability_blocks); the whole block is rejected if any night is already held, so there is no partial block."""
+        endpoint = "/availability/block"
+        key = self._require_key(idem_key)
+        req_hash = validation.request_hash(body)
+
+        def work() -> Result:
+            req = validation.block_request(body, today())
+            self._owned_property(actor, req.property_id)
+            nights = nights_between(req.start_date, req.end_date)
+            now = utcnow()
+            block = {"block_id": ids.block_id(), "property_id": req.property_id, "host_id": actor.sub,
+                     "start_date": req.start_date, "end_date": req.end_date, "status": "active",
+                     "reason": req.reason, "trace_id": trace_id, "publish_pending": True, "version": 1,
+                     "created_datetime": now, "updated_datetime": now}
+            with self.db.transaction() as conn:
+                block_dao.insert(conn, block)
+                try:
+                    avail_dao.insert_host_block_nights(conn, req.property_id, nights, block["block_id"], now)
+                except Exception as exc:
+                    if not (is_duplicate_key(exc) and "availability_blocks.PRIMARY" in str(exc)):
+                        raise
+                    held = avail_dao.holders(conn, req.property_id, nights)
+                    raise ApiError(409, "DATES_UNAVAILABLE", "Some of these nights are already held.",
+                                   details={"property_id": req.property_id,
+                                            "held": [{"night": h["night_date"].isoformat(), "source": h["source"],
+                                                      "holder_id": h["reservation_id"] or h["block_id"]}
+                                                     for h in held]}) from None
+                stored = block_dao.get(conn, block["block_id"])
+                response = block_json(stored)
+                idem_dao.insert(conn, actor_id=actor.sub, endpoint=endpoint, key=key, request_hash=req_hash,
+                                response_code=201, response_body=response, now=now)
+            outbox.publish_block_and_clear(self.db, self.producer, stored, events.host_block_events(
+                stored, change="held", actor_id=actor.sub, trace_id=trace_id, timestamp=now))
+            log.info("host block created block_id=%s property_id=%s nights=%d trace_id=%s",
+                     block["block_id"], req.property_id, len(nights), trace_id)
+            return Result(201, response)
+
+        return self._run_idempotent(actor, endpoint, key, req_hash, work)
+
+    def unblock_dates(self, actor: Actor, body: Any, idem_key: str | None, trace_id: str) -> Result:
+        endpoint = "/availability/unblock"
+        key = self._require_key(idem_key)
+        req_hash = validation.request_hash(body)
+
+        def work() -> Result:
+            req = validation.unblock_request(body)
+            now = utcnow()
+            with self.db.transaction() as conn:
+                block = block_dao.get(conn, req.block_id, for_update=True)
+                if block is None:
+                    raise ApiError(404, "BLOCK_NOT_FOUND", "Host block not found.", details={"block_id": req.block_id})
+                if block["host_id"] != actor.sub:
+                    raise ApiError(403, "NOT_PROPERTY_HOST", "Only the property's host can release this block.")
+                if block["status"] != "active":
+                    raise ApiError(409, "INVALID_STATUS_TRANSITION", "This block is already released.",
+                                   details={"block_id": req.block_id, "status": block["status"]})
+                if block_dao.release(conn, req.block_id, expected_version=req.expected_version, now=now) != 1:
+                    raise ApiError(409, "BLOCK_VERSION_CONFLICT", "The block changed concurrently; reload it and retry.",
+                                   details={"block_id": req.block_id, "current_version": block["version"]})
+                avail_dao.release_host_block(conn, req.block_id)
+                after = block_dao.get(conn, req.block_id)
+                response = block_json(after)
+                idem_dao.insert(conn, actor_id=actor.sub, endpoint=endpoint, key=key, request_hash=req_hash,
+                                response_code=200, response_body=response, now=now)
+            outbox.publish_block_and_clear(self.db, self.producer, after, events.host_block_events(
+                after, change="released", actor_id=actor.sub, trace_id=trace_id, timestamp=now))
+            log.info("host block released block_id=%s trace_id=%s", req.block_id, trace_id)
+            return Result(200, response)
+
+        return self._run_idempotent(actor, endpoint, key, req_hash, work)
+
+    def list_blocks(self, actor: Actor, body: Any) -> dict[str, Any]:
+        property_id, include_released = validation.block_list_request(body)
+        self._owned_property(actor, property_id)
+        with self.db.transaction() as conn:
+            rows = block_dao.list_for_property(conn, property_id, include_released=include_released)
+        return {"property_id": property_id, "items": [block_json(r) for r in rows]}
 
     def calendar(self, body: Any) -> dict[str, Any]:
         pid, fd, td = validation.calendar_request(body)

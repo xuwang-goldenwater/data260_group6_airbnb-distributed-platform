@@ -173,3 +173,44 @@ def dashboard_days(body: Any) -> int:
 
 def dashboard_property(body: Any) -> str | None:
     return _id(require_object(body if body is not None else {}), "property_id", required=False)
+
+
+# ---------------------------------------------------------------- host availability blocks
+@dataclass(frozen=True)
+class BlockRequest:
+    property_id: str
+    start_date: date
+    end_date: date          # exclusive, like check_out
+    reason: str | None
+
+
+def block_request(body: Any, today: date) -> BlockRequest:
+    body = require_object(body)
+    pid = _id(body, "property_id")
+    start, end = _date(body, "start_date"), _date(body, "end_date")
+    if end <= start:
+        raise validation("'end_date' must be later than 'start_date' (end_date is exclusive).", field="end_date")
+    if start < today:
+        raise validation("'start_date' cannot be in the past.", field="start_date", today=today.isoformat())
+    if (end - start).days > MAX_NIGHTS:
+        raise validation(f"A block can be at most {MAX_NIGHTS} nights.", field="end_date")
+    return BlockRequest(pid, start, end, _text(body, "reason", 200))
+
+
+@dataclass(frozen=True)
+class UnblockRequest:
+    block_id: str
+    expected_version: int
+
+
+def unblock_request(body: Any) -> UnblockRequest:
+    body = require_object(body)
+    return UnblockRequest(_id(body, "block_id"), _int(body, "expected_version", minimum=1, maximum=10**9))
+
+
+def block_list_request(body: Any) -> tuple[str, bool]:
+    body = require_object(body)
+    include = body.get("include_released", False)
+    if not isinstance(include, bool):
+        raise validation("'include_released' must be true or false.", field="include_released")
+    return _id(body, "property_id"), include

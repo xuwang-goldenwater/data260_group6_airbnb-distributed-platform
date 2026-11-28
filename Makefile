@@ -21,7 +21,7 @@ WORKER_ID ?= worker-1
 N ?= 20
 
 .PHONY: booking-venv booking-infra-up booking-topics booking-db booking-seed booking-reset booking-api booking-worker booking-token complete-stays booking-test-db test-booking \
-        test-double-booking consumer-recovery booking-perf
+        test-double-booking calendar-push consumer-recovery booking-perf
 
 booking-venv: ## create .venv (Python 3.11) with Role B dependencies
 	@test -x $(PY) || (command -v uv >/dev/null && uv venv --python 3.11 .venv || python3.11 -m venv .venv)
@@ -81,6 +81,11 @@ test-double-booking: ## ★ task 3.4: N concurrent creates, 2 workers, exactly o
 	@mkdir -p reports/perf/booking/double_booking
 	set -o pipefail; $(BOOKING_RUN) services/booking-api/scripts/double_booking.py --n $(N) 2>&1 \
 	  | tee reports/perf/booking/double_booking/run_output.txt
+
+calendar-push: ## spec 13.4: second viewer's "dates taken" push latency + stale booking refused
+	@mkdir -p reports/perf/booking/calendar_push
+	set -o pipefail; $(BOOKING_RUN) services/booking-api/scripts/calendar_push.py 2>&1 \
+	  | tee reports/perf/booking/calendar_push/run_output.txt
 
 consumer-recovery: ## ★ task 4.3: stop/kill worker, show lag, prove no loss and no duplicates
 	@mkdir -p reports/perf/booking/consumer_recovery

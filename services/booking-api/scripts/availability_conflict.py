@@ -43,9 +43,10 @@ def main() -> int:
     a = ap.parse_args()
     pid = a.property
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for f in OUT.iterdir():                 # keep run_output.txt: `make` is already writing it through tee
+        if f.name != "run_output.txt":
+            shutil.rmtree(f) if f.is_dir() else f.unlink()
     h.wait_no_active_members()
     api_env = {"BOOKING_PRECHECK_ENABLED": "false", "BOOKING_RATE_LIMIT_PER_MINUTE": "0",
                "BOOKING_TEST_SPREAD_PARTITIONS": "true", "BOOKING_WS_ENABLED": "false",

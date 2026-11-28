@@ -115,20 +115,42 @@ Indexes: `(guest_id, created_datetime)`, `(host_id, status, created_datetime)`, 
 
 ### `availability_blocks` — the double-booking guard
 
-One row per held night.
+One row per held night. **[impl]** A night is held by a reservation *or* by a host block (see `host_blocks`); the CHECK constraint `chk_blocks_owner` requires exactly one owner.
 
 | Field | Type | Rule |
 |---|---|---|
 | `property_id` | VARCHAR(64) ascii_bin | |
 | `night_date` | DATE | one night |
-| `reservation_id` | VARCHAR(40) | the reservation holding the night |
+| `source` | ENUM(`reservation`,`host_block`) | **[impl]** who holds the night; default `reservation` |
+| `reservation_id` | VARCHAR(40) NULL | the reservation holding the night (`source = reservation`) |
+| `block_id` | VARCHAR(40) NULL | **[impl]** the host block holding the night (`source = host_block`) |
 | `created_datetime` | DATETIME(3) | |
 
 ```sql
 PRIMARY KEY (property_id, night_date)
 ```
 
-Because the primary key is `(property_id, night_date)`, MySQL physically cannot store two reservations for the same night of the same property. If two workers try to hold the same night, one insert succeeds and the other fails with a duplicate-key error, even if both requests arrive at the same millisecond.
+Because the primary key is `(property_id, night_date)`, MySQL physically cannot store two holders for the same night of the same property. If two workers try to hold the same night, one insert succeeds and the other fails with a duplicate-key error, even if both requests arrive at the same millisecond.
+
+### `host_blocks` **[impl]**
+
+A host's manual block of nights (assignment §5.2 "manage availability"; the entity *Availability block* in §4). Its nights are rows in `availability_blocks` with `source = host_block`.
+
+| Field | Type | Rule |
+|---|---|---|
+| `block_id` | VARCHAR(40) PK | `blk-<ULID>` |
+| `property_id`, `host_id` | VARCHAR(64) ascii_bin | the host must own the property |
+| `start_date`, `end_date` | DATE | `end_date` exclusive; 1–30 nights (`chk_hb_dates`) |
+| `status` | ENUM(`active`,`released`) | |
+| `reason` | VARCHAR(200) NULL | free text, e.g. maintenance |
+| `trace_id` | VARCHAR(40) | trace of the block request |
+| `publish_pending` | BOOLEAN | outbox flag, as on `reservations` |
+| `version` | INT | +1 on release; guards concurrent releases |
+| `created_datetime`, `updated_datetime` | DATETIME(3) | |
+
+Indexes: `(property_id, status, start_date)`, `(host_id, created_datetime)`, `(publish_pending, updated_datetime)`.
+
+Databases created before host blocks are upgraded in place by `services/booking-api/scripts/migrate_schema.py` (run by `make booking-db`; idempotent, keeps all rows).
 
 ### `reservation_status_history`
 
@@ -410,6 +432,63 @@ Response `200`:
 
 Range ≤ 366 days → else `400`. `to_date` is inclusive. Public read (auth optional; an invalid token is still `401`). Reservation and guest identities are not exposed.
 
+## Host availability blocks (§5.2, §13.3) **[impl]**
+
+A host blocks nights of their own property (maintenance, personal use) and releases them later. Blocks share the double-booking guard with reservations, so a host block and a guest booking can never hold the same night.
+
+### POST `/availability/block`
+
+Headers: `Authorization` (host), `Idempotency-Key`.
+
+```json
+{"property_id": "property-2001", "start_date": "2027-10-05", "end_date": "2027-10-07", "reason": "maintenance"}
+```
+
+Response `201`:
+
+```json
+{
+  "block_id": "blk-01M8HM1VR520R3Z0WKESF6NRMD", "property_id": "property-2001", "host_id": "host-501",
+  "start_date": "2027-10-05", "end_date": "2027-10-07", "nights": 2, "status": "active", "reason": "maintenance",
+  "version": 1, "trace_id": "tr-…", "created_datetime": "…", "updated_datetime": "…"
+}
+```
+
+In one transaction: insert the `host_blocks` row, then one multi-row insert of its nights into `availability_blocks`. Publishes `property.availability.updated` (`change: held`, `source: host_block`) through the outbox.
+
+### POST `/availability/unblock`
+
+Headers: `Authorization` (host), `Idempotency-Key`. Body: `{"block_id": "blk-…", "expected_version": 1}`. In one transaction: guarded `UPDATE … SET status = 'released', version = version + 1 WHERE status = 'active' AND version = ?`, then delete the block's nights. Response `200` with the released block. Publishes `property.availability.updated` (`change: released`).
+
+### POST `/availability/list`
+
+Body: `{"property_id": "property-2001", "include_released": false}`. Response `200`: `{"property_id": …, "items": [block, …]}` ordered by `start_date`. Host of the property only.
+
+### Errors
+
+| Case | Response |
+|---|---|
+| Missing/invalid fields, `start_date` in the past, `end_date ≤ start_date`, more than 30 nights, no `Idempotency-Key` | `400 VALIDATION_ERROR` |
+| Caller has no host profile | `403 HOST_PROFILE_REQUIRED` |
+| Caller is not the property's host | `403 NOT_PROPERTY_HOST` |
+| Unknown property / block | `404 PROPERTY_NOT_FOUND` / `404 BLOCK_NOT_FOUND` |
+| Any night already held | `409 DATES_UNAVAILABLE`, `details.held = [{night, source, holder_id}]` |
+| Block already released | `409 INVALID_STATUS_TRANSITION` |
+| `expected_version` is stale | `409 BLOCK_VERSION_CONFLICT`, `details.current_version` |
+| Same `Idempotency-Key`, different body | `422 IDEMPOTENCY_KEY_REUSED` |
+
+### Conflict resolution (§13.3)
+
+- **Detection.** The database detects the conflict: every holder of a night (reservation or host block) inserts the same `(property_id, night_date)` primary key. A second holder's insert fails with a duplicate key, whichever service or worker sends it.
+- **Who wins.** The first transaction to commit the night. The rule is enforced by MySQL, not by application timing or a manual explanation.
+- **Merging.** None. A request that overlaps any held night is rejected whole (multi-row insert in one transaction), so a block or a stay is never partly held. The `409` lists who holds each night so the host can choose other dates.
+- **Host block vs. booking.** A booking that passed the API pre-check but reaches the worker after a host block committed is `rejected / DATES_UNAVAILABLE`. A host block that arrives after the worker held the nights gets `409`.
+- **Stale reads.** The calendar and the API pre-check are advisory and can be stale; the primary-key insert is the authority. A client that read a stale calendar gets `409` (block) or `rejected` (booking), never a second holder. The guest's calendar is corrected by the `property.availability.updated` push.
+- **Ordering.** Booking events are keyed by `property_id`, so one worker processes a property's requests in order. Host blocks are synchronous API writes, so a block and a booking for the same nights race only at the MySQL insert, where the primary key decides.
+- **Retries.** A retried block or release with the same `Idempotency-Key` replays the stored response and does not create a second block or publish twice. A release retried after it succeeded but without the key fails the version guard (`409`) instead of releasing twice. Deadlocks are retried in place (3×).
+
+Evidence: `make availability-conflict` fires overlapping host blocks and guest bookings for the same 4-night window at once (pre-check off, 2 workers) and checks that every night has exactly one owner and no request is partly held → `reports/perf/booking/availability_conflict/`.
+
 ## WebSocket `/bookings/stream`
 
 The client authenticates with `Authorization: Bearer <JWT>` during the handshake. **[impl]** Browsers cannot set WebSocket headers, so `?token=<JWT>` is also accepted; an invalid token closes the socket with code `4401`. The gateway consumes `booking.updated` and `property.availability.updated` in consumer group `booking-status` (`BOOKING_WS_CONSUMER_GROUP`; give each API instance its own group when running several). The server pushes every `booking.updated` event for reservations where the user is the guest or the host. The message is the shared event envelope (see `booking.updated` below).
@@ -647,6 +726,8 @@ All events use the shared §6.2 envelope. **Kafka key = `property_id`** for ever
 ```
 
 `change` is `held` or `released`.
+
+**[impl]** Host blocks publish the same event with `"source": "host_block"` and `"block_id"`. `reservation_id` then carries the `block_id`, so consumers that require that field (the Property cache invalidator) accept it unchanged; reservation events may send `"source": "reservation"`.
 
 # Booking Worker
 

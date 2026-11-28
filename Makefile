@@ -83,6 +83,11 @@ test-double-booking: ## ★ task 3.4: N concurrent creates, 2 workers, exactly o
 	set -o pipefail; $(BOOKING_RUN) services/booking-api/scripts/double_booking.py --n $(N) 2>&1 \
 	  | tee reports/perf/booking/double_booking/run_output.txt
 
+availability-conflict: ## spec 13.3: concurrent host blocks + bookings on the same nights, one owner per night
+	@mkdir -p reports/perf/booking/availability_conflict
+	set -o pipefail; $(BOOKING_RUN) services/booking-api/scripts/availability_conflict.py 2>&1 \
+	  | tee reports/perf/booking/availability_conflict/run_output.txt
+
 consumer-recovery: ## ★ task 4.3: stop/kill worker, show lag, prove no loss and no duplicates
 	@mkdir -p reports/perf/booking/consumer_recovery
 	set -o pipefail; $(BOOKING_RUN) services/booking-api/scripts/consumer_recovery.py 2>&1 \

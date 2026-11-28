@@ -1,0 +1,32 @@
+{
+  "property_id": "property-2001",
+  "viewer": "guest-1001",
+  "nights": [
+    "2027-12-02",
+    "2028-01-01"
+  ],
+  "trials": 30,
+  "request_to_push_ms": {
+    "n": 30,
+    "mean": 22.3,
+    "p50": 23.2,
+    "p95": 26.6,
+    "max": 28.3
+  },
+  "event_to_push_ms": {
+    "n": 30,
+    "mean": 7.0,
+    "p50": 7.0,
+    "p95": 8.7,
+    "max": 9.9
+  },
+  "checks": {
+    "every_booking_accepted": true,
+    "viewer_received_every_push": true,
+    "every_stale_booking_refused_409": true
+  },
+  "passed": true,
+  "setup": "1 API (WS gateway), 2 workers, MySQL + Kafka in Docker, same laptop",
+  "git_rev": "5496f02",
+  "run_at": "2026-11-28T17:48:28Z"
+}

@@ -21,7 +21,7 @@ WORKER_ID ?= worker-1
 N ?= 20
 
 .PHONY: booking-venv booking-infra-up booking-topics booking-db booking-seed booking-reset booking-api booking-worker booking-token complete-stays booking-test-db test-booking \
-        test-double-booking consumer-recovery booking-perf
+        test-double-booking availability-conflict consumer-recovery booking-perf
 
 booking-venv: ## create .venv (Python 3.11) with Role B dependencies
 	@test -x $(PY) || (command -v uv >/dev/null && uv venv --python 3.11 .venv || python3.11 -m venv .venv)
@@ -44,17 +44,18 @@ booking-topics: ## create booking topics (3 partitions) and platform.dlq if miss
 	done
 	@$(BOOKING_KAFKA_BIN)/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic booking.requested | head -1
 
-booking-db: ## apply db/mysql/02_bookings.sql
+booking-db: ## apply db/mysql/02_bookings.sql, then upgrade older booking tables in place (no data loss)
 	$(BOOKING_MYSQL) < db/mysql/02_bookings.sql
+	MYSQL_DATABASE=$(BOOKING_DB) $(BOOKING_RUN) services/booking-api/scripts/migrate_schema.py
 	@$(BOOKING_MYSQL) -e "SHOW TABLES"
 
 booking-seed: ## import seed reservations/history/blocks (idempotent, verified against manifest.json)
 	MYSQL_DATABASE=$(BOOKING_DB) $(BOOKING_RUN) services/booking-api/scripts/import_seed.py
 
-booking-reset: ## DESTRUCTIVE (local dev only): drop + recreate the 5 booking tables, then re-import the seed
+booking-reset: ## DESTRUCTIVE (local dev only): drop + recreate the 6 booking tables, then re-import the seed
 	@echo "Recreating Role B tables in local database '$(BOOKING_DB)' (other teams' tables are untouched)..."
-	$(BOOKING_MYSQL) -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS availability_blocks, reservation_status_history, \
-	  processed_events, idempotency_keys, reservations; SET FOREIGN_KEY_CHECKS=1;"
+	$(BOOKING_MYSQL) -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS availability_blocks, host_blocks, \
+	  reservation_status_history, processed_events, idempotency_keys, reservations; SET FOREIGN_KEY_CHECKS=1;"
 	$(MAKE) booking-db booking-seed
 
 booking-api: ## run the Booking API (FastAPI) on BOOKING_API_PORT

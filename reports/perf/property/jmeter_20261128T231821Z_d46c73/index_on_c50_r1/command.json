@@ -1,0 +1,23 @@
+[
+  "/opt/homebrew/bin/jmeter",
+  "-n",
+  "-t",
+  "/Users/carol/Desktop/data260_group6_airbnb-distributed-platform/benchmarks/search/search_index.jmx",
+  "-l",
+  "/Users/carol/Desktop/data260_group6_airbnb-distributed-platform/reports/perf/property/jmeter_20261128T231821Z_d46c73/index_on_c50_r1/results.jtl",
+  "-j",
+  "/Users/carol/Desktop/data260_group6_airbnb-distributed-platform/reports/perf/property/jmeter_20261128T231821Z_d46c73/index_on_c50_r1/jmeter.log",
+  "-Jhost=127.0.0.1",
+  "-Jport=8014",
+  "-Jthreads=50",
+  "-Jloops=20",
+  "-Jramp=1",
+  "-Jexpected_sha=0f146e9e7618695cee1ce8d7f0d914a7ec7b1994da0378114826e9e4bd224dd4",
+  "-Jhttpclient4.retrycount=0",
+  "-Jjmeter.save.saveservice.output_format=csv",
+  "-Jjmeter.save.saveservice.print_field_names=true",
+  "-Jjmeter.save.saveservice.timestamp_format=ms",
+  "-Jjmeter.save.saveservice.assertion_results_failure_message=true",
+  "-Jjmeter.save.saveservice.response_data=false",
+  "-Jjmeter.save.saveservice.samplerData=false"
+]

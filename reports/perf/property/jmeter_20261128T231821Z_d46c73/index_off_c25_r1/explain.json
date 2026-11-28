@@ -1,0 +1,180 @@
+{
+  "sql": "SELECT p.* FROM properties p WHERE p.status = %s AND p.capacity >= %s AND p.bedrooms >= %s AND p.nightly_price >= %s AND p.city = %s AND p.nightly_price <= %s AND EXISTS (SELECT 1 FROM property_amenities pa WHERE pa.property_id = p.property_id AND pa.amenity_name = %s) AND EXISTS (SELECT 1 FROM property_amenities pa WHERE pa.property_id = p.property_id AND pa.amenity_name = %s) ORDER BY p.property_id",
+  "parameters": [
+    "active",
+    2,
+    0,
+    0,
+    "San Jose",
+    250.0,
+    "parking",
+    "kitchen"
+  ],
+  "mysql": {
+    "version": "8.4.13",
+    "optimizer_switch": "index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,engine_condition_pushdown=on,index_condition_pushdown=on,mrr=on,mrr_cost_based=on,block_nested_loop=on,batched_key_access=off,materialization=on,semijoin=on,loosescan=on,firstmatch=on,duplicateweedout=on,subquery_materialization_cost_based=on,use_index_extensions=on,condition_fanout_filter=on,derived_merge=on,use_invisible_indexes=off,skip_scan=on,hash_join=on,subquery_to_derived=off,prefer_ordering_index=on,hypergraph_optimizer=off,derived_condition_pushdown=on,hash_set_operations=on"
+  },
+  "plan": {
+    "query_block": {
+      "select_id": 1,
+      "cost_info": {
+        "query_cost": "528.69"
+      },
+      "ordering_operation": {
+        "using_filesort": false,
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "p",
+              "access_type": "index",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "property_id"
+              ],
+              "key_length": "66",
+              "rows_examined_per_scan": 4853,
+              "rows_produced_per_join": 4,
+              "filtered": "0.04",
+              "cost_info": {
+                "read_cost": "525.10",
+                "eval_cost": "0.45",
+                "prefix_cost": "525.55",
+                "data_read_per_join": "14K"
+              },
+              "used_columns": [
+                "property_id",
+                "host_id",
+                "title",
+                "description",
+                "property_type",
+                "address_line_1",
+                "city",
+                "state",
+                "postal_code",
+                "country",
+                "latitude",
+                "longitude",
+                "capacity",
+                "bedrooms",
+                "bathrooms",
+                "nightly_price",
+                "cleaning_fee",
+                "availability",
+                "status",
+                "rating",
+                "review_count",
+                "version",
+                "created_datetime",
+                "updated_datetime"
+              ],
+              "attached_condition": "((`airbnb_search_perf`.`p`.`city` = 'San Jose') and (`airbnb_search_perf`.`p`.`status` = 'active') and (`airbnb_search_perf`.`p`.`capacity` >= 2) and (`airbnb_search_perf`.`p`.`nightly_price` >= 0.00) and (`airbnb_search_perf`.`p`.`nightly_price` <= 250.00))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "pa",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY",
+                "idx_property_amenities_lookup"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "property_id",
+                "amenity_name"
+              ],
+              "key_length": "168",
+              "ref": [
+                "airbnb_search_perf.p.property_id",
+                "const"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 4,
+              "filtered": "100.00",
+              "using_index": true,
+              "cost_info": {
+                "read_cost": "1.12",
+                "eval_cost": "0.45",
+                "prefix_cost": "527.12",
+                "data_read_per_join": "754"
+              },
+              "used_columns": [
+                "property_id",
+                "amenity_name"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "pa",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY",
+                "idx_property_amenities_lookup"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "property_id",
+                "amenity_name"
+              ],
+              "key_length": "168",
+              "ref": [
+                "airbnb_search_perf.p.property_id",
+                "const"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 4,
+              "filtered": "100.00",
+              "using_index": true,
+              "cost_info": {
+                "read_cost": "1.12",
+                "eval_cost": "0.45",
+                "prefix_cost": "528.69",
+                "data_read_per_join": "754"
+              },
+              "used_columns": [
+                "property_id",
+                "amenity_name"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "tables": [
+    {
+      "table_name": "p",
+      "access_type": "index",
+      "possible_keys": [
+        "PRIMARY"
+      ],
+      "key": "PRIMARY",
+      "rows_examined_per_scan": 4853
+    },
+    {
+      "table_name": "pa",
+      "access_type": "eq_ref",
+      "possible_keys": [
+        "PRIMARY",
+        "idx_property_amenities_lookup"
+      ],
+      "key": "PRIMARY",
+      "rows_examined_per_scan": 1
+    },
+    {
+      "table_name": "pa",
+      "access_type": "eq_ref",
+      "possible_keys": [
+        "PRIMARY",
+        "idx_property_amenities_lookup"
+      ],
+      "key": "PRIMARY",
+      "rows_examined_per_scan": 1
+    }
+  ],
+  "search_index_used": false
+}

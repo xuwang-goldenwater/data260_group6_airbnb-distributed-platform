@@ -23,6 +23,11 @@ Consume `review.created` to maintain rating/count safely. See
 
 Optional Redis listing-search caching and the separate event invalidator are
 documented in [`CACHE.md`](CACHE.md), including live checks and measurements.
+
+## Search index/JMeter experiment
+
+See [`SEARCH_PERFORMANCE.md`](SEARCH_PERFORMANCE.md) for the isolated synthetic
+fixture, read-only performance API, paired index visibility runs and raw evidence.
 ## View events
 
 Guest detail reads queue `property.viewed` through the existing outbox. See

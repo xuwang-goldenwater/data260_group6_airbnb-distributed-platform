@@ -1,0 +1,1531 @@
+{
+  "scenario": "all-requests",
+  "config": "full_debate",
+  "round_timeout_s": 10.0,
+  "agent_reflect": true,
+  "generated_at": "2026-11-29T06:14:59Z",
+  "wall_clock_s": 264.628,
+  "latency_s": {
+    "n": 50,
+    "p50": 5.294,
+    "p95": 5.549,
+    "max": 5.76,
+    "mean": 5.292
+  },
+  "checks": [
+    {
+      "check": "every request produced a result",
+      "passed": true
+    },
+    {
+      "check": "one result per trace_id (no mixing)",
+      "passed": true
+    },
+    {
+      "check": "live final_ranking == committed benchmark run on 50/50 requests",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "request_id": "R01",
+      "task_id": "tr-c7bbd16c55504e6181b0",
+      "end_to_end_s": 5.294,
+      "status": "awaiting_approval",
+      "recommendation": "property-2005",
+      "final_ranking": [
+        "property-2005",
+        "property-2125",
+        "property-2165",
+        "property-2041",
+        "property-2181",
+        "property-2129",
+        "property-2057",
+        "property-2197",
+        "property-2193",
+        "property-2121"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.06,
+        "explained": 5.065,
+        "done": 5.065
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R02",
+      "task_id": "tr-ae98f33b971d48ac8930",
+      "end_to_end_s": 5.431,
+      "status": "awaiting_approval",
+      "recommendation": "property-2118",
+      "final_ranking": [
+        "property-2118",
+        "property-2078",
+        "property-2018",
+        "property-2034",
+        "property-2138",
+        "property-2174",
+        "property-2094",
+        "property-2070",
+        "property-2066",
+        "property-2162"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.049,
+        "explained": 5.054,
+        "done": 5.054
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R03",
+      "task_id": "tr-58b1b835811d4c02aaeb",
+      "end_to_end_s": 5.183,
+      "status": "awaiting_approval",
+      "recommendation": "property-2167",
+      "final_ranking": [
+        "property-2167",
+        "property-2047",
+        "property-2067",
+        "property-2019",
+        "property-2091",
+        "property-2119",
+        "property-2187",
+        "property-2107",
+        "property-2155",
+        "property-2175"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.032,
+        "explained": 5.036,
+        "done": 5.036
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R04",
+      "task_id": "tr-7d96a796467d41fea9dc",
+      "end_to_end_s": 5.25,
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "final_ranking": [
+        "property-2180",
+        "property-2120",
+        "property-2160",
+        "property-2084",
+        "property-2036",
+        "property-2004",
+        "property-2068",
+        "property-2196",
+        "property-2192",
+        "property-2064"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.071,
+        "explained": 5.076,
+        "done": 5.076
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R05",
+      "task_id": "tr-9eca331f4635479e972d",
+      "end_to_end_s": 5.265,
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "final_ranking": [
+        "property-2044",
+        "property-2049",
+        "property-2029",
+        "property-2001",
+        "property-2129",
+        "property-2025",
+        "property-2053",
+        "property-2157",
+        "property-2185",
+        "property-2077"
+      ],
+      "method": "majority",
+      "limitations": [],
+      "explanation_source": "llm",
+      "chair_timings_s": {
+        "round0_closed": 0.029,
+        "round2_closed": 0.067,
+        "explained": 4.948,
+        "done": 4.948
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R06",
+      "task_id": "tr-475dceb832054e6d8290",
+      "end_to_end_s": 4.759,
+      "status": "awaiting_approval",
+      "recommendation": "property-2078",
+      "final_ranking": [
+        "property-2078",
+        "property-2138",
+        "property-2098",
+        "property-2174",
+        "property-2094",
+        "property-2070",
+        "property-2090",
+        "property-2122",
+        "property-2010",
+        "property-2134"
+      ],
+      "method": "consensus",
+      "limitations": [],
+      "explanation_source": "llm",
+      "chair_timings_s": {
+        "round0_closed": 0.019,
+        "explained": 4.558,
+        "done": 4.558
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R07",
+      "task_id": "tr-6f468aeab58343638c24",
+      "end_to_end_s": 5.238,
+      "status": "awaiting_approval",
+      "recommendation": "property-2155",
+      "final_ranking": [
+        "property-2155",
+        "property-2075",
+        "property-2175",
+        "property-2095",
+        "property-2183",
+        "property-2019",
+        "property-2063",
+        "property-2091",
+        "property-2119",
+        "property-2123"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.032,
+        "round2_closed": 0.076,
+        "explained": 5.08,
+        "done": 5.08
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R08",
+      "task_id": "tr-45ac8b2df310476db86e",
+      "end_to_end_s": 5.221,
+      "status": "awaiting_approval",
+      "recommendation": "property-2036",
+      "final_ranking": [
+        "property-2036",
+        "property-2196",
+        "property-2084",
+        "property-2016",
+        "property-2180",
+        "property-2076",
+        "property-2156",
+        "property-2068",
+        "property-2120",
+        "property-2004"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.02,
+        "explained": 5.03,
+        "done": 5.031
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R09",
+      "task_id": "tr-abf11a4224984828928f",
+      "end_to_end_s": 5.25,
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "final_ranking": [
+        "property-2025",
+        "property-2157",
+        "property-2185",
+        "property-2029",
+        "property-2077",
+        "property-2177",
+        "property-2161",
+        "property-2181",
+        "property-2037",
+        "property-2081"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.019,
+        "explained": 5.028,
+        "done": 5.028
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R10",
+      "task_id": "tr-13a5cef3d48643abbee9",
+      "end_to_end_s": 5.225,
+      "status": "awaiting_approval",
+      "recommendation": "property-2174",
+      "final_ranking": [
+        "property-2174",
+        "property-2094",
+        "property-2134",
+        "property-2078",
+        "property-2070",
+        "property-2090",
+        "property-2098",
+        "property-2010",
+        "property-2122",
+        "property-2166"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.022,
+        "round2_closed": 0.042,
+        "explained": 5.045,
+        "done": 5.045
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R11",
+      "task_id": "tr-70146a70c0654be4b851",
+      "end_to_end_s": 5.241,
+      "status": "awaiting_approval",
+      "recommendation": "property-2075",
+      "final_ranking": [
+        "property-2075",
+        "property-2063",
+        "property-2091",
+        "property-2115",
+        "property-2195",
+        "property-2123",
+        "property-2027",
+        "property-2099",
+        "property-2163",
+        "property-2067"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.023,
+        "explained": 5.027,
+        "done": 5.027
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R12",
+      "task_id": "tr-43ec605a923c4bf386ae",
+      "end_to_end_s": 5.417,
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "final_ranking": [
+        "property-2180",
+        "property-2120",
+        "property-2160",
+        "property-2084",
+        "property-2036",
+        "property-2004",
+        "property-2196",
+        "property-2192",
+        "property-2064",
+        "property-2144"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.029,
+        "explained": 5.048,
+        "done": 5.054
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R13",
+      "task_id": "tr-9ecf6809717d4329815c",
+      "end_to_end_s": 5.529,
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "final_ranking": [
+        "property-2053",
+        "property-2173",
+        "property-2001",
+        "property-2025",
+        "property-2044",
+        "property-2049",
+        "property-2157",
+        "property-2185",
+        "property-2029",
+        "property-2077"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.036,
+        "round2_closed": 0.073,
+        "explained": 5.078,
+        "done": 5.079
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R14",
+      "task_id": "tr-004039e984344847bf80",
+      "end_to_end_s": 5.377,
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "final_ranking": [
+        "property-2180",
+        "property-2120",
+        "property-2160",
+        "property-2084",
+        "property-2036",
+        "property-2004",
+        "property-2068",
+        "property-2144",
+        "property-2064",
+        "property-2192"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.045,
+        "explained": 5.06,
+        "done": 5.06
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R15",
+      "task_id": "tr-97959942e5b04e29b77d",
+      "end_to_end_s": 5.435,
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "final_ranking": [
+        "property-2053",
+        "property-2173",
+        "property-2001",
+        "property-2025",
+        "property-2044",
+        "property-2049",
+        "property-2157",
+        "property-2185",
+        "property-2029",
+        "property-2077"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.047,
+        "round2_closed": 0.102,
+        "explained": 5.106,
+        "done": 5.106
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R16",
+      "task_id": "tr-427ab7cd073c46619160",
+      "end_to_end_s": 5.637,
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "final_ranking": [
+        "property-2180",
+        "property-2120",
+        "property-2084",
+        "property-2100",
+        "property-2036",
+        "property-2004",
+        "property-2196",
+        "property-2192",
+        "property-2028",
+        "property-2072"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.022,
+        "explained": 5.038,
+        "done": 5.039
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R17",
+      "task_id": "tr-abba3a3d4c1e44b48c3b",
+      "end_to_end_s": 5.222,
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "final_ranking": [
+        "property-2025",
+        "property-2045",
+        "property-2001",
+        "property-2044",
+        "property-2157",
+        "property-2053",
+        "property-2049",
+        "property-2177",
+        "property-2129",
+        "property-2007"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.076,
+        "explained": 5.081,
+        "done": 5.081
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R18",
+      "task_id": "tr-26c5aad017584b3d85c6",
+      "end_to_end_s": 5.354,
+      "status": "awaiting_approval",
+      "recommendation": "property-2084",
+      "final_ranking": [
+        "property-2084",
+        "property-2028",
+        "property-2180",
+        "property-2036",
+        "property-2004",
+        "property-2120",
+        "property-2196",
+        "property-2192",
+        "property-2064",
+        "property-2144"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.028,
+        "round2_closed": 0.052,
+        "explained": 5.056,
+        "done": 5.056
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R19",
+      "task_id": "tr-2d3aac9f69ea45a282f7",
+      "end_to_end_s": 5.358,
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "final_ranking": [
+        "property-2025",
+        "property-2045",
+        "property-2001",
+        "property-2185",
+        "property-2044",
+        "property-2157",
+        "property-2049",
+        "property-2053",
+        "property-2029",
+        "property-2077"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.022,
+        "explained": 5.026,
+        "done": 5.026
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R20",
+      "task_id": "tr-db4411e70741408faf58",
+      "end_to_end_s": 5.335,
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "final_ranking": [
+        "property-2180",
+        "property-2120",
+        "property-2160",
+        "property-2084",
+        "property-2036",
+        "property-2004",
+        "property-2068",
+        "property-2196",
+        "property-2144",
+        "property-2192"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.061,
+        "explained": 5.066,
+        "done": 5.066
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R21",
+      "task_id": "tr-fa675e444c134828a089",
+      "end_to_end_s": 5.337,
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "final_ranking": [
+        "property-2001",
+        "property-2041",
+        "property-2161",
+        "property-2044",
+        "property-2081",
+        "property-2049",
+        "property-2025",
+        "property-2053",
+        "property-2157",
+        "property-2185"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.034,
+        "explained": 5.039,
+        "done": 5.039
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R22",
+      "task_id": "tr-07e25771f00c4bb8b0cf",
+      "end_to_end_s": 5.283,
+      "status": "awaiting_approval",
+      "recommendation": "property-2028",
+      "final_ranking": [
+        "property-2028",
+        "property-2084",
+        "property-2180",
+        "property-2148",
+        "property-2036",
+        "property-2004",
+        "property-2120",
+        "property-2196",
+        "property-2192",
+        "property-2072"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.058,
+        "explained": 5.062,
+        "done": 5.063
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R23",
+      "task_id": "tr-dec01c061da04414bfeb",
+      "end_to_end_s": 5.106,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2161",
+        "property-2181",
+        "property-2017",
+        "property-2149",
+        "property-2109",
+        "property-2005",
+        "property-2085",
+        "property-2061"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.024,
+        "explained": 5.033,
+        "done": 5.033
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R24",
+      "task_id": "tr-068743b447d542dc826c",
+      "end_to_end_s": 5.345,
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "final_ranking": [
+        "property-2094",
+        "property-2070",
+        "property-2166",
+        "property-2186",
+        "property-2014",
+        "property-2106",
+        "property-2098",
+        "property-2138",
+        "property-2142",
+        "property-2006"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.135,
+        "explained": 5.153,
+        "done": 5.153
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R25",
+      "task_id": "tr-61539b718a3b45d5b055",
+      "end_to_end_s": 5.193,
+      "status": "awaiting_approval",
+      "recommendation": "property-2019",
+      "final_ranking": [
+        "property-2019",
+        "property-2159",
+        "property-2147",
+        "property-2175",
+        "property-2087",
+        "property-2083",
+        "property-2051",
+        "property-2151",
+        "property-2031",
+        "property-2023"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.025,
+        "explained": 5.035,
+        "done": 5.036
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R26",
+      "task_id": "tr-35c9e7d958f645458ec2",
+      "end_to_end_s": 5.27,
+      "status": "awaiting_approval",
+      "recommendation": "property-2084",
+      "final_ranking": [
+        "property-2084",
+        "property-2196",
+        "property-2160",
+        "property-2016",
+        "property-2156",
+        "property-2060",
+        "property-2124",
+        "property-2128",
+        "property-2088",
+        "property-2176"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.042,
+        "explained": 5.048,
+        "done": 5.049
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R27",
+      "task_id": "tr-8cc9b92c06324db2a627",
+      "end_to_end_s": 5.14,
+      "status": "awaiting_approval",
+      "recommendation": "property-2149",
+      "final_ranking": [
+        "property-2149",
+        "property-2157",
+        "property-2109",
+        "property-2077",
+        "property-2069",
+        "property-2161",
+        "property-2181",
+        "property-2089",
+        "property-2005",
+        "property-2085"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.03,
+        "round2_closed": 0.058,
+        "explained": 5.063,
+        "done": 5.064
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R28",
+      "task_id": "tr-710a51e18d424f7dba89",
+      "end_to_end_s": 5.344,
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "final_ranking": [
+        "property-2094",
+        "property-2070",
+        "property-2166",
+        "property-2098",
+        "property-2186",
+        "property-2014",
+        "property-2106",
+        "property-2138",
+        "property-2142",
+        "property-2006"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.019,
+        "explained": 5.045,
+        "done": 5.045
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R29",
+      "task_id": "tr-8207ab0e21334a60a9c3",
+      "end_to_end_s": 5.54,
+      "status": "awaiting_approval",
+      "recommendation": "property-2087",
+      "final_ranking": [
+        "property-2087",
+        "property-2103",
+        "property-2067",
+        "property-2003",
+        "property-2023",
+        "property-2159",
+        "property-2115",
+        "property-2131",
+        "property-2151",
+        "property-2011"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.069,
+        "explained": 5.106,
+        "done": 5.107
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R30",
+      "task_id": "tr-69e82f853d5c4957b714",
+      "end_to_end_s": 5.76,
+      "status": "awaiting_approval",
+      "recommendation": "property-2196",
+      "final_ranking": [
+        "property-2196",
+        "property-2016",
+        "property-2156",
+        "property-2084",
+        "property-2160",
+        "property-2176",
+        "property-2060",
+        "property-2124",
+        "property-2128",
+        "property-2088"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.145,
+        "explained": 5.199,
+        "done": 5.203
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R31",
+      "task_id": "tr-61da5e369d92445ebc57",
+      "end_to_end_s": 5.504,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2161",
+        "property-2181",
+        "property-2017",
+        "property-2149",
+        "property-2109",
+        "property-2005",
+        "property-2085",
+        "property-2061"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.141,
+        "explained": 5.148,
+        "done": 5.149
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R32",
+      "task_id": "tr-22b4aa99516a4fa2823f",
+      "end_to_end_s": 5.286,
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "final_ranking": [
+        "property-2094",
+        "property-2070",
+        "property-2166",
+        "property-2186",
+        "property-2014",
+        "property-2106",
+        "property-2098",
+        "property-2138",
+        "property-2142",
+        "property-2006"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.037,
+        "explained": 5.042,
+        "done": 5.043
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R33",
+      "task_id": "tr-971c505da04e4631938d",
+      "end_to_end_s": 5.131,
+      "status": "awaiting_approval",
+      "recommendation": "property-2147",
+      "final_ranking": [
+        "property-2147",
+        "property-2087",
+        "property-2019",
+        "property-2175",
+        "property-2159",
+        "property-2083",
+        "property-2051",
+        "property-2151",
+        "property-2031",
+        "property-2023"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.042,
+        "explained": 5.049,
+        "done": 5.049
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R34",
+      "task_id": "tr-e3980728b96c479fa824",
+      "end_to_end_s": 5.347,
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "final_ranking": [
+        "property-2044",
+        "property-2049",
+        "property-2001",
+        "property-2129",
+        "property-2169",
+        "property-2053",
+        "property-2157",
+        "property-2149",
+        "property-2077",
+        "property-2045"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.022,
+        "explained": 5.026,
+        "done": 5.026
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R35",
+      "task_id": "tr-0bda5b3f5e1e44339619",
+      "end_to_end_s": 5.337,
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "final_ranking": [
+        "property-2094",
+        "property-2142",
+        "property-2070",
+        "property-2042",
+        "property-2182",
+        "property-2090",
+        "property-2010",
+        "property-2098",
+        "property-2166",
+        "property-2134"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.031,
+        "explained": 5.034,
+        "done": 5.035
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R36",
+      "task_id": "tr-6bea14a43b1844bd8775",
+      "end_to_end_s": 4.713,
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "final_ranking": [
+        "property-2053",
+        "property-2001",
+        "property-2157",
+        "property-2044",
+        "property-2077",
+        "property-2041",
+        "property-2049",
+        "property-2161",
+        "property-2181",
+        "property-2007"
+      ],
+      "method": "consensus",
+      "limitations": [],
+      "explanation_source": "llm",
+      "chair_timings_s": {
+        "round0_closed": 0.021,
+        "explained": 4.425,
+        "done": 4.425
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R37",
+      "task_id": "tr-ad38e21e6b36473ab32a",
+      "end_to_end_s": 5.143,
+      "status": "awaiting_approval",
+      "recommendation": "property-2166",
+      "final_ranking": [
+        "property-2166",
+        "property-2186",
+        "property-2106",
+        "property-2094",
+        "property-2070",
+        "property-2026",
+        "property-2090",
+        "property-2010",
+        "property-2098",
+        "property-2134"
+      ],
+      "method": "majority",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.027,
+        "round2_closed": 0.055,
+        "explained": 5.064,
+        "done": 5.065
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R38",
+      "task_id": "tr-1de816c64f5c48d992f7",
+      "end_to_end_s": 5.389,
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "final_ranking": [
+        "property-2001",
+        "property-2044",
+        "property-2181",
+        "property-2053",
+        "property-2081",
+        "property-2049",
+        "property-2157",
+        "property-2007",
+        "property-2121",
+        "property-2045"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.071,
+        "explained": 5.078,
+        "done": 5.078
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R39",
+      "task_id": "tr-4f95146dc2e141ac8e5a",
+      "end_to_end_s": 4.729,
+      "status": "awaiting_approval",
+      "recommendation": "property-2166",
+      "final_ranking": [
+        "property-2166",
+        "property-2186",
+        "property-2106",
+        "property-2094",
+        "property-2070",
+        "property-2026",
+        "property-2090",
+        "property-2010",
+        "property-2098",
+        "property-2134"
+      ],
+      "method": "consensus",
+      "limitations": [],
+      "explanation_source": "llm",
+      "chair_timings_s": {
+        "round0_closed": 0.074,
+        "explained": 4.585,
+        "done": 4.585
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R40",
+      "task_id": "tr-75ce13139d284185ae3c",
+      "end_to_end_s": 5.246,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2001",
+        "property-2044",
+        "property-2007",
+        "property-2012",
+        "property-2049",
+        "property-2053",
+        "property-2197",
+        "property-2161"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.023,
+        "explained": 5.027,
+        "done": 5.027
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R41",
+      "task_id": "tr-34d65b95aa1f4e46bd13",
+      "end_to_end_s": 5.535,
+      "status": "awaiting_approval",
+      "recommendation": "property-2070",
+      "final_ranking": [
+        "property-2070",
+        "property-2090",
+        "property-2010",
+        "property-2034",
+        "property-2094",
+        "property-2190",
+        "property-2066",
+        "property-2018",
+        "property-2098",
+        "property-2162"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.018,
+        "explained": 5.037,
+        "done": 5.038
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R42",
+      "task_id": "tr-690fb1c02c7a4f6b96a1",
+      "end_to_end_s": 5.371,
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "final_ranking": [
+        "property-2001",
+        "property-2041",
+        "property-2044",
+        "property-2161",
+        "property-2181",
+        "property-2053",
+        "property-2049",
+        "property-2157",
+        "property-2077",
+        "property-2007"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.116,
+        "explained": 5.128,
+        "done": 5.129
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R43",
+      "task_id": "tr-4f0e360754a44ead9a85",
+      "end_to_end_s": 5.409,
+      "status": "awaiting_approval",
+      "recommendation": "property-2066",
+      "final_ranking": [
+        "property-2066",
+        "property-2166",
+        "property-2186",
+        "property-2106",
+        "property-2034",
+        "property-2094",
+        "property-2070",
+        "property-2018",
+        "property-2162",
+        "property-2010"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.07,
+        "explained": 5.076,
+        "done": 5.076
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R44",
+      "task_id": "tr-864e0f625c2e4118a71c",
+      "end_to_end_s": 5.126,
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "final_ranking": [
+        "property-2044",
+        "property-2049",
+        "property-2001",
+        "property-2129",
+        "property-2169",
+        "property-2053",
+        "property-2157",
+        "property-2149",
+        "property-2077",
+        "property-2045"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.027,
+        "explained": 5.033,
+        "done": 5.034
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R45",
+      "task_id": "tr-6dd51c4f6bb940cda7d9",
+      "end_to_end_s": 5.436,
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "final_ranking": [
+        "property-2001",
+        "property-2161",
+        "property-2044",
+        "property-2049",
+        "property-2053",
+        "property-2157",
+        "property-2077",
+        "property-2007",
+        "property-2045",
+        "property-2012"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.057,
+        "explained": 5.067,
+        "done": 5.068
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R46",
+      "task_id": "tr-367e81cc78114ecb9a05",
+      "end_to_end_s": 5.277,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2001",
+        "property-2044",
+        "property-2012",
+        "property-2007",
+        "property-2049",
+        "property-2053",
+        "property-2197",
+        "property-2161"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.024,
+        "explained": 5.032,
+        "done": 5.032
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R47",
+      "task_id": "tr-fe503a6474d1461499ba",
+      "end_to_end_s": 5.133,
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "final_ranking": [
+        "property-2053",
+        "property-2001",
+        "property-2044",
+        "property-2157",
+        "property-2077",
+        "property-2049",
+        "property-2161",
+        "property-2007",
+        "property-2045",
+        "property-2012"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.015,
+        "explained": 5.019,
+        "done": 5.019
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R48",
+      "task_id": "tr-b0e15b2053a34cc4b646",
+      "end_to_end_s": 5.41,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2001",
+        "property-2044",
+        "property-2012",
+        "property-2007",
+        "property-2049",
+        "property-2053",
+        "property-2197",
+        "property-2161"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.035,
+        "explained": 5.045,
+        "done": 5.046
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R49",
+      "task_id": "tr-c7c224f4394c48ffae39",
+      "end_to_end_s": 5.206,
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "final_ranking": [
+        "property-2001",
+        "property-2161",
+        "property-2044",
+        "property-2049",
+        "property-2053",
+        "property-2157",
+        "property-2077",
+        "property-2007",
+        "property-2045",
+        "property-2012"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.023,
+        "explained": 5.028,
+        "done": 5.028
+      },
+      "matches_benchmark": true
+    },
+    {
+      "request_id": "R50",
+      "task_id": "tr-83799ffc53784eaca719",
+      "end_to_end_s": 5.549,
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "final_ranking": [
+        "property-2157",
+        "property-2077",
+        "property-2001",
+        "property-2044",
+        "property-2007",
+        "property-2012",
+        "property-2049",
+        "property-2053",
+        "property-2197",
+        "property-2161"
+      ],
+      "method": "consensus",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.096,
+        "explained": 5.149,
+        "done": 5.152
+      },
+      "matches_benchmark": true
+    }
+  ]
+}

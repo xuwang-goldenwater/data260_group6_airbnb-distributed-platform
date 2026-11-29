@@ -127,4 +127,6 @@ Summary: [reports/performance.md](reports/performance.md)
 - Booking (B): 107.3 / 164.3 / 187.7 / 136.7 bookings/s at concurrency 1 / 10 / 25 / 50, zero double bookings → `reports/perf/booking/`
 - Kafka → Mongo (C): 471.5 records/s with 1 consumer, 585.1 with 3 (3 partitions) → `reports/perf/kafka/`
 - AI (D): debate latency, agent timeout, invalid output, three concurrent debates → `reports/perf/ai/`
-- Search JMeter run (100 threads, 10,000+ rows, B / B+S / B+S+K / B+S+K+Other): **pending**
+- AI live reflection (`AGENT_REFLECT=on`): 50/50 live rankings equal the committed benchmark run, p50 5.29 s, p95 5.55 s → `reports/perf/ai/all-requests_reflect.json`
+- Property search, JMeter (A): index on vs off, 1–50 threads, about 36–38 req/s either way, cache off → `reports/perf/property/`
+- Four-configuration run (100 threads, 10,000+ rows, B / B+S / B+S+K / B+S+K+Other): **pending**

@@ -162,3 +162,11 @@ reproducible evidence. No source data or main DB cleanup is needed.
 Primary method references:
 - https://jmeter.apache.org/usermanual/get-started.html (CLI load testing)
 - https://dev.mysql.com/doc/refman/8.4/en/invisible-indexes.html (index visibility)
+
+## Follow-up: 100 threads and Redis search cache
+
+See [SEARCH_CACHE_PERFORMANCE.md](SEARCH_CACHE_PERFORMANCE.md) for the paired
+cache OFF/ON harness. The original index comparison still defaults to cache OFF.
+The default isolated fixture has 5,000 properties (200 × 25) and 25,370 rows across
+six data tables; the metadata row is excluded. These are replicated synthetic
+fixtures, not 25,370 independently random properties.

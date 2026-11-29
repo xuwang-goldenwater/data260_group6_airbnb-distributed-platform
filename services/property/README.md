@@ -32,3 +32,7 @@ fixture, read-only performance API, paired index visibility runs and raw evidenc
 
 Guest detail reads queue `property.viewed` through the existing outbox. See
 [`VIEWS.md`](VIEWS.md) for retry semantics, tests and live verification.
+
+- [100-thread search cache OFF/ON experiment](SEARCH_CACHE_PERFORMANCE.md): same
+  isolated 25,370-row fixture and visible index, with raw cache outcomes and result
+  equality checks. This is separate from semantic-cache/Kafka system comparisons.

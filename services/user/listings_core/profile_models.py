@@ -23,7 +23,7 @@ class Preferences(Model):
         return self
 
 
-class EditableProfile(Model):
+class ProfileContact(Model):
     email: EmailStr | None = None
     phone: Phone | None = None
     profile_photo_url: Photo | None = None
@@ -46,6 +46,8 @@ class EditableProfile(Model):
             raise ValueError("Photo must be an HTTPS URL without embedded credentials")
         return value
 
+
+class EditableProfile(ProfileContact):
     @model_validator(mode="after")
     def required_edits(self):
         supplied = self.model_fields_set - {"guest_id", "host_id"}
@@ -55,6 +57,19 @@ class EditableProfile(Model):
             if getattr(self, field) is None:
                 raise ValueError(field + " cannot be null")
         return self
+
+
+class GuestCreate(ProfileContact):
+    first_name: ShortName
+    last_name: ShortName
+    email: EmailStr
+    location: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    preferences: Preferences | None = None
+
+
+class HostCreate(ProfileContact):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+    email: EmailStr
 
 
 class GuestUpdate(EditableProfile):

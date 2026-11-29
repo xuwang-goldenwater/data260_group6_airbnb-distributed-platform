@@ -206,6 +206,12 @@ The pair `(guest_id, property_id)` is unique.
 
 Creates a guest profile.
 
+Identity provisioning: the trusted JWT issuer allocates the opaque profile ID
+before this request. A `guest` token's `sub` becomes `guest_id`; no ID or role
+is accepted in the body. This keeps the same token valid for existing ownership
+and Booking checks. Creation provisions profile data for an authenticated
+identity; it is not a public signup/login or token-issuing endpoint.
+
 Headers:
 
 ```text
@@ -258,6 +264,8 @@ Validation and errors:
 
 - Invalid or missing fields → `400 VALIDATION_ERROR`
 - Invalid JWT → `401 UNAUTHORIZED`
+- Non-Guest token → `403 PROFILE_ROLE_REQUIRED`
+- Subject already has a profile, including a soft-deleted one → `409 PROFILE_ALREADY_EXISTS`
 - Email already exists → `409 EMAIL_ALREADY_EXISTS`
 - MySQL unavailable → `503 DEPENDENCY_UNAVAILABLE`
 - Repeated `Idempotency-Key` returns the original guest with `200`
@@ -420,6 +428,10 @@ Rules:
 
 Creates a host profile.
 
+Uses the same trusted-issuer provisioning policy as Guest creation: a `host`
+token's `sub` becomes `host_id`. The body cannot select an identity or elevate
+permissions. The same Host token can subsequently own Property resources.
+
 Headers:
 
 ```text
@@ -463,6 +475,10 @@ Errors:
 - Email already exists → `409 EMAIL_ALREADY_EXISTS`
 
 The client cannot set `verification_status`, `response_rate`, `response_time`, `host_since`, or `access_level`.
+
+Non-Host tokens receive `403 PROFILE_ROLE_REQUIRED`. A pre-existing subject
+receives `409 PROFILE_ALREADY_EXISTS`. First creation is 201; same-key/body
+replay is 200. Changed-body key reuse is 409 and invalid UUID keys are 400.
 
 ## POST `/hosts/get`
 

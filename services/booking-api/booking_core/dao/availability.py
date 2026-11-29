@@ -54,3 +54,32 @@ def unavailable_properties(conn, property_ids: Sequence[str], check_in: date, ch
                     + ", ".join(["%s"] * len(property_ids)) + ") AND night_date >= %s AND night_date < %s",
                     [*property_ids, check_in, check_out])
         return {r["property_id"] for r in cur.fetchall()}
+
+
+def insert_host_block_nights(conn, property_id: str, nights: Sequence[date], block_id: str, now: datetime) -> int:
+    """Same all-or-nothing multi-row INSERT as insert_blocks, owned by a host block instead of a reservation."""
+    rows = [(property_id, n, block_id, now) for n in nights]
+    with conn.cursor() as cur:
+        return cur.execute("INSERT INTO availability_blocks (property_id, night_date, source, block_id, created_datetime) "
+                           "VALUES " + ", ".join(["(%s, %s, 'host_block', %s, %s)"] * len(rows)),
+                           [v for row in rows for v in row])
+
+
+def release_host_block(conn, block_id: str) -> list[date]:
+    with conn.cursor() as cur:
+        cur.execute("SELECT night_date FROM availability_blocks WHERE block_id = %s ORDER BY night_date FOR UPDATE",
+                    (block_id,))
+        nights = [r["night_date"] for r in cur.fetchall()]
+        cur.execute("DELETE FROM availability_blocks WHERE block_id = %s", (block_id,))
+    return nights
+
+
+def holders(conn, property_id: str, nights: Sequence[date]) -> list[dict]:
+    """Who holds each of these nights: [{night_date, source, reservation_id, block_id}] (for 409 details)."""
+    if not nights:
+        return []
+    with conn.cursor() as cur:
+        cur.execute("SELECT night_date, source, reservation_id, block_id FROM availability_blocks WHERE property_id = %s "
+                    "AND night_date IN (" + ", ".join(["%s"] * len(nights)) + ") ORDER BY night_date",
+                    [property_id, *nights])
+        return list(cur.fetchall())

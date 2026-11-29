@@ -1,0 +1,18 @@
+[09:46:19] started api pid=55298 port=8012
+[09:46:19] started worker-1 pid=55311 env={}
+[09:46:19] started worker-2 pid=55312 env={}
+[09:46:25] property=property-2001 window 2027-09-09 -> 2027-09-13 (free before the test)
+[09:46:27]   PASS  every_request_answered
+[09:46:27]   PASS  losing_blocks_got_409_dates_unavailable
+[09:46:27]   PASS  at_least_one_block_won
+[09:46:27]   PASS  winning_blocks_hold_all_their_nights
+[09:46:27]   PASS  held_reservations_hold_all_their_nights
+[09:46:27]   PASS  no_two_winners_overlap
+[09:46:27]   PASS  every_held_night_owned_by_a_winner
+[09:46:27]   PASS  rejected_blocks_left_no_rows
+[09:46:27]   PASS  no_booking_left_requested
+[09:46:27]   PASS  bookings_end_pending_host_or_rejected
+[09:46:27]   PASS  rejected_bookings_reason_dates_unavailable
+[09:46:27]   PASS  one_held_event_per_winning_block
+[09:46:27] blocks won=2 lost=4 bookings={'rejected': 10} owners={'2027-09-10': 'blk-01M8HM7X379KDG23ACYWEJAE9P', '2027-09-11': 'blk-01M8HM7X379KDG23ACYWEJAE9P', '2027-09-12': 'blk-01M8HM7X3QS6V5XQ36DP9QZMNY'}
+[09:46:27] RESULT: PASS — every night has exactly one owner, no partial holds

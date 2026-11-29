@@ -36,16 +36,47 @@ CREATE TABLE IF NOT EXISTS reservations (
   CONSTRAINT chk_res_guest_count CHECK (guest_count >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- The double-booking guard: one row per held night. The primary key makes it physically
--- impossible to store two reservations for the same night of the same property.
+-- A host's manual block of nights (assignment section 5.2 "manage availability"; spec 13.3).
+-- end_date is exclusive, like check_out. Its nights live in availability_blocks with source = 'host_block',
+-- so a host block and a booking for the same night collide on the same primary key.
+CREATE TABLE IF NOT EXISTS host_blocks (
+  block_id          VARCHAR(40)    NOT NULL,
+  property_id       VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin    NOT NULL,
+  host_id           VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin    NOT NULL,
+  start_date        DATE           NOT NULL,
+  end_date          DATE           NOT NULL,
+  status            ENUM('active','released') NOT NULL,
+  reason            VARCHAR(200)   NULL,
+  trace_id          VARCHAR(40)    NOT NULL,
+  publish_pending   BOOLEAN        NOT NULL DEFAULT FALSE,
+  version           INT            NOT NULL DEFAULT 1,
+  created_datetime  DATETIME(3)    NOT NULL,
+  updated_datetime  DATETIME(3)    NOT NULL,
+  PRIMARY KEY (block_id),
+  KEY idx_hb_property_status (property_id, status, start_date),
+  KEY idx_hb_host_created (host_id, created_datetime),
+  KEY idx_hb_publish_pending (publish_pending, updated_datetime),
+  CONSTRAINT chk_hb_dates CHECK (end_date > start_date AND DATEDIFF(end_date, start_date) <= 30),
+  CONSTRAINT chk_hb_version CHECK (version >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- The double-booking guard: one row per held night. The primary key makes it physically impossible to hold the
+-- same night of the same property twice, whether the holder is a reservation or a host block (chk_blocks_owner).
 CREATE TABLE IF NOT EXISTS availability_blocks (
   property_id       VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin  NOT NULL,
   night_date        DATE         NOT NULL,
-  reservation_id    VARCHAR(40)  NOT NULL,
+  source            ENUM('reservation','host_block') NOT NULL DEFAULT 'reservation',
+  reservation_id    VARCHAR(40)  NULL,
+  block_id          VARCHAR(40)  NULL,
   created_datetime  DATETIME(3)  NOT NULL,
   PRIMARY KEY (property_id, night_date),
   KEY idx_blocks_reservation (reservation_id),
-  CONSTRAINT fk_blocks_reservation FOREIGN KEY (reservation_id) REFERENCES reservations (reservation_id)
+  KEY idx_blocks_host_block (block_id),
+  CONSTRAINT fk_blocks_reservation FOREIGN KEY (reservation_id) REFERENCES reservations (reservation_id),
+  CONSTRAINT fk_blocks_host_block FOREIGN KEY (block_id) REFERENCES host_blocks (block_id),
+  CONSTRAINT chk_blocks_owner CHECK (
+    (source = 'reservation' AND reservation_id IS NOT NULL AND block_id IS NULL) OR
+    (source = 'host_block' AND block_id IS NOT NULL AND reservation_id IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS reservation_status_history (

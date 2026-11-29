@@ -1,0 +1,44 @@
+{
+  "property_id": "property-2001",
+  "window": [
+    "2027-09-09",
+    "2027-09-13"
+  ],
+  "block_requests": 6,
+  "booking_requests": 10,
+  "api_precheck": false,
+  "workers": [
+    "worker-1",
+    "worker-2"
+  ],
+  "winning_blocks": [
+    "blk-01M8HM7X379KDG23ACYWEJAE9P",
+    "blk-01M8HM7X3QS6V5XQ36DP9QZMNY"
+  ],
+  "held_reservations": [],
+  "booking_statuses": {
+    "rejected": 10
+  },
+  "night_owners": {
+    "2027-09-10": "blk-01M8HM7X379KDG23ACYWEJAE9P",
+    "2027-09-11": "blk-01M8HM7X379KDG23ACYWEJAE9P",
+    "2027-09-12": "blk-01M8HM7X3QS6V5XQ36DP9QZMNY"
+  },
+  "checks": {
+    "every_request_answered": true,
+    "losing_blocks_got_409_dates_unavailable": true,
+    "at_least_one_block_won": true,
+    "winning_blocks_hold_all_their_nights": true,
+    "held_reservations_hold_all_their_nights": true,
+    "no_two_winners_overlap": true,
+    "every_held_night_owned_by_a_winner": true,
+    "rejected_blocks_left_no_rows": true,
+    "no_booking_left_requested": true,
+    "bookings_end_pending_host_or_rejected": true,
+    "rejected_bookings_reason_dates_unavailable": true,
+    "one_held_event_per_winning_block": true
+  },
+  "passed": true,
+  "git_rev": "1def0c4",
+  "run_at": "2026-11-28T17:46:27Z"
+}

@@ -23,7 +23,7 @@ from booking_core.kafka_producer import InMemoryProducer  # noqa: E402
 
 TEST_DB = "airbnb_booking_test"
 TEST_SECRET = "test-only-secret-not-used-anywhere-else-0123456789"
-TABLES = ("availability_blocks", "reservation_status_history", "processed_events", "idempotency_keys", "reservations")
+TABLES = ("availability_blocks", "host_blocks", "reservation_status_history", "processed_events", "idempotency_keys", "reservations")
 
 
 @pytest.fixture(scope="session")

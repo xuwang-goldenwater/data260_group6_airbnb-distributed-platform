@@ -65,6 +65,7 @@ PAYLOAD_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             "property_id": _ID, "change": {"enum": ["held", "released"]},
             "nights": {"type": "array", "items": _DATE}, "reservation_id": _ID,
+            "source": {"enum": ["reservation", "host_block"]}, "block_id": _ID,
         },
     },
     "platform.dlq": {

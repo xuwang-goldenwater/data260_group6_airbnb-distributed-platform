@@ -17,7 +17,7 @@ How we work: one branch per task, merged by pull request ([CONTRIBUTING.md](CONT
 ## Architecture
 
 ```text
- Browser ──REST/WebSocket──▶ User 8001 · Property 8003 · Booking 8002 · Review 8004 · Platform · AI 8005
+ Browser ──REST/WebSocket──▶ User 8001 · Property 8003 · Booking 8002 · Review 8004 · AI 8005 · Platform 8006
                                    │ each service writes its own store, then publishes an event
                                    ▼
                       Kafka (key = property_id / conversation_id / trace_id)
@@ -28,7 +28,7 @@ How we work: one branch per task, merged by pull request ([CONTRIBUTING.md](CONT
      (MySQL transaction)     (Mongo event log)          (Parser, Matching,
                                                          Risk, Fairness)
   MySQL: users, properties, reservations, availability_blocks      MongoDB: reviews, messages, ai_*
-  Redis: cache (compose service)                                    Ollama: qwen2.5:3b (local LLM)
+  Redis: property search cache                                      Ollama: qwen2.5:3b (local LLM)
 ```
 
 Every event uses the shared envelope ([shared/envelope.schema.json](shared/envelope.schema.json)) with an
@@ -76,11 +76,11 @@ python3 scripts/import_user_property_seed.py --verify-only  # users/properties (
 | Booking API (B) | `make booking-api` | :8002/docs, UI at :8002/ui |
 | Booking worker (B) | `make booking-worker` (start 2 with different `WORKER_ID`) | |
 | Review (E) | `cd services/review && uvicorn review_api.app:app --port 8004` | :8004/docs |
-| Platform (C) | `make platform-api` and `make platform-worker` | :8005/platform |
+| Platform (C) | `make platform-api` and `make platform-worker` | :8006/platform |
 | AI (D) | `PYTHONPATH=services/ai uvicorn ai_api.app:app --port 8005`, plus `python -m ai_workers.chair_worker` and `python -m ai_workers.agent_worker <parser\|matching\|risk\|fairness>` | :8005/ai/panel, :8005/ai/dashboard |
 
-> **Port note:** Platform and AI both default to 8005. To run both, start Platform on another port,
-> for example `PLATFORM_PORT=8006 make platform-api`, and set Booking's `ANALYTICS_SERVICE_URL` to match.
+Optional: Redis caching for property search, plus its invalidator, is described in [services/property/CACHE.md](services/property/CACHE.md).
+AI agents can run the reflection step live with `AGENT_REFLECT=on` (default `off`); see [services/ai/README.md](services/ai/README.md).
 
 Details and environment variables are in each service's README. Dev tokens: `make booking-token SUB=guest-1001 ROLE=guest`
 or `python services/ai/scripts/dev_token.py guest-demo guest`.
@@ -128,10 +128,3 @@ Summary: [reports/performance.md](reports/performance.md)
 - Kafka → Mongo (C): 471.5 records/s with 1 consumer, 585.1 with 3 (3 partitions) → `reports/perf/kafka/`
 - AI (D): debate latency, agent timeout, invalid output, three concurrent debates → `reports/perf/ai/`
 - Search JMeter run (100 threads, 10,000+ rows, B / B+S / B+S+K / B+S+K+Other): **pending**
-UI: `http://127.0.0.1:8006/platform`. Interactive API: `http://127.0.0.1:8006/docs`.
-Run `make test-venv test` for the repository checks; Booking integration checks use the isolated
-`airbnb_booking_test` database (`make booking-test-db`) and skip if it is unavailable.
-Run `make kafka-perf` for the measured Kafka comparison and
-`PYTHONPATH=.:services/platform .venv/bin/python scripts/smoke_platform.py` for live HTTP/Kafka/Mongo verification.
-Performance evidence: [report](reports/performance.md). Contribution and presentation notes:
-[Role C handoff](docs/role_c_handoff.md).

@@ -1,0 +1,5 @@
+mode,threads,round,samples,peak_active_threads,errors,error_rate_percent,successful_latency_ms_mean,successful_latency_ms_p50,successful_latency_ms_p95,successful_latency_ms_p99,throughput_all_requests_rps,cache_hit_rate
+cache_off,100,1,2000,100,0,0.0,2683.495,2707.0,3039.0,3181.0,36.65487601488188,0.0
+cache_on,100,1,2000,100,0,0.0,973.6845,985.0,1104.0,1153.0,100.66945185483465,1.0
+cache_on,100,2,2000,100,0,0.0,969.018,981.0,1082.0,1137.0,100.92854259184497,1.0
+cache_off,100,2,2000,100,0,0.0,2658.882,2707.0,2945.0,3055.0,36.96994343598654,0.0

@@ -1,0 +1,8 @@
+{
+  "canonical_response_sha256": "57cfd5c4153d975049fd4f7984e8ba4e96f23c4fc4fedfb09fbfbd82d52ab5b1",
+  "requests": 10,
+  "cache_outcomes": {
+    "HIT": 10
+  },
+  "total_matches": 425
+}

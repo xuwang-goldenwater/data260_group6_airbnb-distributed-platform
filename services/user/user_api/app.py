@@ -7,7 +7,8 @@ from listings_core.config import Settings
 from listings_core.http import Actor, ApiError, authenticate, make_app, require_profile_access, unavailable
 from listings_core.models import GuestID, HostID
 from listings_core.repository import MySQLRepository
-from listings_core.profile_models import GuestUpdate, HostUpdate, GuestSearch
+from listings_core.profile_models import GuestUpdate, HostUpdate, GuestSearch, GuestCreate, HostCreate
+from listings_core.profile_create import ProfileCreation
 from listings_core.profile_service import ProfileService
 from listings_core.write_clients import WriteDependencies
 
@@ -17,6 +18,7 @@ def create_app(settings=None, repository=None, write_dependencies=None):
     repo = repository if repository is not None else MySQLRepository(cfg)
     app = make_app("User Service — Role A")
     profiles = ProfileService(repo, write_dependencies or WriteDependencies(cfg))
+    creation = ProfileCreation(repo)
 
     def current(request: Request):
         return authenticate(request, cfg)
@@ -43,6 +45,18 @@ def create_app(settings=None, repository=None, write_dependencies=None):
         if result is None:
             raise ApiError(404, "GUEST_NOT_FOUND", "The requested guest does not exist.")
         return result
+
+    @app.post("/guests/create")
+    def create_guest(body: GuestCreate, request: Request, actor: Actor = Depends(current)):
+        result, replay = creation.create("guest", body, actor, request.headers.get("idempotency-key"))
+        return JSONResponse(result, status_code=200 if replay else 201,
+                            headers={"Idempotent-Replay": "true" if replay else "false"})
+
+    @app.post("/hosts/create")
+    def create_host(body: HostCreate, request: Request, actor: Actor = Depends(current)):
+        result, replay = creation.create("host", body, actor, request.headers.get("idempotency-key"))
+        return JSONResponse(result, status_code=200 if replay else 201,
+                            headers={"Idempotent-Replay": "true" if replay else "false"})
 
     @app.post("/hosts/get")
     def host(body: HostID, actor: Actor = Depends(current)):

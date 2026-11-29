@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Isolated Property search cache comparison" enabled="true">
+      <stringProp name="TestPlan.comments">Undated public search; cache OFF/ON; fixed visible search index; separate performance DB only.</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Measured searches" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">${__P(loops,20)}</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${__P(threads,4)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${__P(ramp,1)}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="JSON request" enabled="true">
+          <collectionProp name="HeaderManager.headers"><elementProp name="Content-Type" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp></collectionProp>
+        </HeaderManager>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Property search" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments"><elementProp name="" elementType="HTTPArgument">
+              <boolProp name="HTTPArgument.always_encode">false</boolProp>
+              <stringProp name="Argument.value">{"location":"San Jose","guest_count":2,"maximum_nightly_price":250.0,"required_amenities":["parking","kitchen"],"sort":"price_asc","page_size":20}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp></collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.domain">${__P(host,127.0.0.1)}</stringProp>
+          <stringProp name="HTTPSampler.port">${__P(port,8014)}</stringProp>
+          <stringProp name="HTTPSampler.protocol">http</stringProp>
+          <stringProp name="HTTPSampler.path">/properties/search</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <stringProp name="HTTPSampler.connect_timeout">3000</stringProp>
+          <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Align first request across all threads" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="filename"/>
+            <stringProp name="parameters"/>
+            <stringProp name="script"><![CDATA[
+if (vars.getIteration() == 1) {
+    def barrier
+    synchronized (props) {
+        barrier = props.get('searchCacheStartBarrier')
+        if (barrier == null) {
+            barrier = new java.util.concurrent.CyclicBarrier(Integer.parseInt(props.getProperty('threads')))
+            props.put('searchCacheStartBarrier', barrier)
+        }
+    }
+    barrier.await(60, java.util.concurrent.TimeUnit.SECONDS)
+}
+            ]]></stringProp>
+          </JSR223PreProcessor>
+          <hashTree/>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="HTTP, cache mode and result identity" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="filename"/>
+            <stringProp name="parameters"/>
+            <stringProp name="script"><![CDATA[
+if (ctx.getThreadNum() == 0 && vars.getIteration() == 1) {
+    log.info('SearchPerf JavaVersion=' + System.getProperty('java.version') + ' JavaVendor=' + System.getProperty('java.vendor'))
+}
+def parser = new groovy.json.JsonSlurper()
+def expected = vars.getObject('expectedResult')
+if (expected == null) {
+    expected = parser.parseText(new String(java.util.Base64.getDecoder().decode(props.getProperty('expected_json_b64')), 'UTF-8'))
+    vars.putObject('expectedResult', expected)
+}
+def actual = parser.parseText(prev.getResponseDataAsString())
+def header = prev.getResponseHeaders().readLines().find { it.toLowerCase(java.util.Locale.ROOT).startsWith('x-search-cache:') }
+def outcome = header ? header.split(':', 2)[1].trim().toUpperCase(java.util.Locale.ROOT) : 'MISSING'
+vars.put('cacheOutcome', outcome)
+def allowed = props.getProperty('expected_cache', 'BYPASS').split(',').toList()
+if (prev.getResponseCode() != '200' || actual != expected || !allowed.contains(outcome)) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('Expected HTTP 200, configured cache outcome and identical JSON result')
+}
+            ]]></stringProp>
+          </JSR223Assertion>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

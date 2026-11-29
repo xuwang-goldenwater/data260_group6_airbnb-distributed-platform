@@ -65,6 +65,23 @@ python services/ai/scripts/dev_token.py guest-demo guest      # paste into the p
 open http://localhost:8005/ai/panel
 ```
 
+### Reflection in the live agents (`AGENT_REFLECT`, default off)
+
+`AGENT_REFLECT=on` makes Matching, Risk and Fairness run Role E's reflection step
+(`services/agents/reflection.py`, 5 checks, at most 2 cycles) on their Round 0 ranking before
+publishing it. The payload then carries a `reflection` object; a rejected ranking is published with
+status `error` / `REFLECTION_REJECTED`, and the Chair leaves it out and names it in `limitations`.
+With the flag off nothing changes.
+
+```bash
+make -C services/ai three-debates-reflect     # 3 concurrent debates vs the *_reflect benchmark runs
+make -C services/ai all-requests-reflect      # all 50 requests vs traces_full_debate_reflect.jsonl
+```
+
+`tests/test_live_reflection.py` checks the same thing without Kafka: with the flag on, the Chair's
+decision equals the committed `--reflect` run on all 50 requests (full_debate and
+debate_without_auditor); with it off, it equals the plain run.
+
 `AI_EXPLAIN_MODE=template` skips Ollama for the explanation. Without Ollama the `llm` mode still
 works: it falls back to the template and adds `explanation_fallback` to `limitations`.
 

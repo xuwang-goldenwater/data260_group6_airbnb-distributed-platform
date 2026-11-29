@@ -258,6 +258,19 @@ class BookingService:
         return {"items": [summary_json(r, host_view=True) for r in items], "page": req.page,
                 "page_size": req.page_size, "total": total}
 
+    def by_property(self, actor: Actor, body: Any) -> dict[str, Any]:
+        """Spec 6 name: reservations for one property, visible to that property's host only."""
+        req = validation.list_request(body)
+        if not req.property_id:
+            raise validation_error("'property_id' is required.", field="property_id")
+        prop = self.properties.get(req.property_id)
+        if prop is None:
+            raise ApiError(404, "PROPERTY_NOT_FOUND", "Property does not exist.",
+                           details={"property_id": req.property_id})
+        if prop["host_id"] != actor.sub:
+            raise ApiError(403, "NOT_PROPERTY_HOST", "Only the property's host can list its reservations.")
+        return self.by_host(actor, body)
+
     # ---------------------------------------------------------------- host availability blocks (spec 5.2, 13.3)
     def _owned_property(self, actor: Actor, property_id: str) -> dict[str, Any]:
         self.require_host(actor)

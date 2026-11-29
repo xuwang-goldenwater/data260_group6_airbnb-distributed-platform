@@ -37,7 +37,7 @@
 <body>
 <header>
   <div><h1>AI Dashboard</h1><div class="muted">Multi-agent recommendation quality, debate behaviour and human approval</div></div>
-  <form id="f"><input id="trace" placeholder="Filter by trace_id"> <button>Show journey</button></form>
+  <form id="f"><input id="token" placeholder="Admin JWT (scripts/dev_token.py ops admin)"> <input id="trace" placeholder="Filter by trace_id"> <button>Show journey</button></form>
 </header>
 <main>
   <section class="wide" id="journey" hidden><h2>Recommendation journey <span id="jt" class="tag"></span></h2><div id="jbody"></div></section>
@@ -105,9 +105,17 @@ function render(data) {
     ${T.events.map(e => `<tr><td class="num">${e.offset_ms}</td><td>${esc(e.event_type)}</td><td>${esc(e.agent)}</td><td>${esc(e.detail)}</td></tr>`).join("")}</table></div>
     <h3>Plan</h3><div class="scroll"><table><tr><th>step</th><th>status</th><th>note</th></tr>${T.plan.map(s => `<tr><td>${esc(s.step_id)}</td><td>${esc(s.status)}</td><td>${esc(s.note)}</td></tr>`).join("")}</table></div>`;
 }
+const tokenBox = document.getElementById("token");
+try { tokenBox.value = localStorage.getItem("ai_admin_token") || ""; } catch (e) {}
 async function load(trace) {
+  const token = tokenBox.value.trim();
+  if (!token) { document.getElementById("jt").textContent = "Paste an admin token to load the dashboard."; return; }
+  try { localStorage.setItem("ai_admin_token", token); } catch (e) {}
   const url = "/ai/dashboard/data" + (trace ? "?trace_id=" + encodeURIComponent(trace) : "");
-  render(await (await fetch(url)).json());
+  const res = await fetch(url, { headers: { "Authorization": "Bearer " + token } });
+  const body = await res.json();
+  if (!res.ok) { document.getElementById("jt").textContent = res.status + " " + body.error.code + ": " + body.error.message; return; }
+  render(body);
 }
 document.getElementById("f").onsubmit = e => { e.preventDefault(); load(document.getElementById("trace").value.trim()); };
 const initial = new URLSearchParams(location.search).get("trace_id");

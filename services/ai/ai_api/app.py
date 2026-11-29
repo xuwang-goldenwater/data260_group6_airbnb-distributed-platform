@@ -312,7 +312,11 @@ def create_app(store: Store | None = None, publisher=None, settings_obj: Setting
         return DASHBOARD.read_text(encoding="utf-8")
 
     @app.get("/ai/dashboard/data")
-    def dashboard_data(trace_id: str | None = None):
+    def dashboard_data(trace_id: str | None = None, authorization: str | None = Header(default=None)):
+        # every user's recommendations and human decisions: operators only, like the Platform dashboard
+        p = who(authorization)
+        if p.role not in ("admin", "service"):
+            raise APIError(403, "FORBIDDEN", "the AI dashboard needs an admin token")
         return ai_dashboard.dashboard(get_store(), trace_id)
 
     @app.get("/ai/health")

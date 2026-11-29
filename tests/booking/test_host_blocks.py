@@ -153,3 +153,51 @@ def test_outbox_republishes_block_event_after_kafka_outage(client, auth, produce
     (_, _, ev), = producer.sent
     assert ev["idempotency_key"] == f"availability:{b.json()['block_id']}:held" and ev["attempt"] == 2
     assert rows(clean_db, "SELECT publish_pending FROM host_blocks")[0]["publish_pending"] == 0
+
+
+def test_concurrent_same_key_block_retries_replay_instead_of_conflicting(client, clean_db, producer):
+    """Two copies of one request (same Idempotency-Key) both miss the first idempotency lookup, then race on the
+    nights. Real MySQL: the loser waits on the winner's row locks, gets the primary-key conflict, and must replay the
+    winner's 201 rather than return 409."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from booking_core.auth import Actor
+
+    svc = client.app.state.booking["svc"]
+    gate, first_lookup = threading.Barrier(2, timeout=10), threading.local()
+    original = svc._idem_lookup
+
+    def lookup(*a, **kw):
+        hit = original(*a, **kw)
+        if not getattr(first_lookup, "done", False):    # hold both requests until both have missed
+            first_lookup.done = True
+            assert hit is None
+            gate.wait()
+        return hit
+
+    svc._idem_lookup = lookup
+    body = {"property_id": P, "start_date": future(40).isoformat(), "end_date": future(43).isoformat()}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda i: svc.block_dates(Actor(HOST, "host"), body, "same-key-race", f"tr-race-{i}"),
+                                range(2)))
+    assert sorted(r.status for r in results) == [201, 201]
+    assert sorted(r.replayed for r in results) == [False, True]
+    assert results[0].body["block_id"] == results[1].body["block_id"]
+    assert rows(clean_db, "SELECT COUNT(*) n FROM host_blocks")[0]["n"] == 1
+    assert rows(clean_db, "SELECT COUNT(*) n FROM availability_blocks WHERE source='host_block'")[0]["n"] == 3
+    assert len(producer.sent) == 1                                     # one held event, not two
+
+
+def test_outbox_retry_of_release_keeps_the_release_trace(client, auth, producer, clean_db):
+    from booking_core import outbox
+    b = block(client, auth)
+    block_trace = b.headers["X-Trace-Id"]
+    producer.fail = True                                               # Kafka down when the release commits
+    r = client.post("/availability/unblock", headers={**auth(HOST), "X-Trace-Id": "tr-release-0001"},
+                    json={"block_id": b.json()["block_id"], "expected_version": 1})
+    assert r.status_code == 200 and r.headers["X-Trace-Id"] == "tr-release-0001" != block_trace
+    producer.fail = False
+    assert outbox.republish_pending_blocks(clean_db, producer, min_age_s=0, producer_name="booking-api") == 1
+    (_, _, ev), = [s for s in producer.sent if s[2]["payload"]["change"] == "released"]
+    assert ev["trace_id"] == "tr-release-0001" and ev["attempt"] == 2

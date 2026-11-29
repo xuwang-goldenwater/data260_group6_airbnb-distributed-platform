@@ -143,7 +143,7 @@ A host's manual block of nights (assignment §5.2 "manage availability"; the ent
 | `start_date`, `end_date` | DATE | `end_date` exclusive; 1–30 nights (`chk_hb_dates`) |
 | `status` | ENUM(`active`,`released`) | |
 | `reason` | VARCHAR(200) NULL | free text, e.g. maintenance |
-| `trace_id` | VARCHAR(40) | trace of the block request |
+| `trace_id` | VARCHAR(40) | trace of the latest change (the block request, then the release request); outbox retries reuse it |
 | `publish_pending` | BOOLEAN | outbox flag, as on `reservations` |
 | `version` | INT | +1 on release; guards concurrent releases |
 | `created_datetime`, `updated_datetime` | DATETIME(3) | |

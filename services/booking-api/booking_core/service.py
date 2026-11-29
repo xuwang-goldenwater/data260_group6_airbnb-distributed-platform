@@ -307,7 +307,21 @@ class BookingService:
                      block["block_id"], req.property_id, len(nights), trace_id)
             return Result(201, response)
 
-        return self._run_idempotent(actor, endpoint, key, req_hash, work)
+        def work_or_replay() -> Result:
+            # Two retries of the same request can both miss the initial idempotency lookup. The loser then hits the
+            # night primary key held by the winner (whose transaction also stored the idempotency row), so look the
+            # key up again before reporting a conflict: a same-key retry gets the winner's 201, not a 409.
+            try:
+                return work()
+            except ApiError as err:
+                if err.code != "DATES_UNAVAILABLE":
+                    raise
+                hit = self._idem_lookup(actor, endpoint, key, req_hash)
+                if hit:
+                    return hit
+                raise
+
+        return self._run_idempotent(actor, endpoint, key, req_hash, work_or_replay)
 
     def unblock_dates(self, actor: Actor, body: Any, idem_key: str | None, trace_id: str) -> Result:
         endpoint = "/availability/unblock"
@@ -326,7 +340,8 @@ class BookingService:
                 if block["status"] != "active":
                     raise ApiError(409, "INVALID_STATUS_TRANSITION", "This block is already released.",
                                    details={"block_id": req.block_id, "status": block["status"]})
-                if block_dao.release(conn, req.block_id, expected_version=req.expected_version, now=now) != 1:
+                if block_dao.release(conn, req.block_id, expected_version=req.expected_version, now=now,
+                                     trace_id=trace_id) != 1:
                     raise ApiError(409, "BLOCK_VERSION_CONFLICT", "The block changed concurrently; reload it and retry.",
                                    details={"block_id": req.block_id, "current_version": block["version"]})
                 avail_dao.release_host_block(conn, req.block_id)

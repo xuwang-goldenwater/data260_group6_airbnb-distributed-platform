@@ -22,12 +22,14 @@ def get(conn, block_id: str, *, for_update: bool = False) -> dict[str, Any] | No
         return cur.fetchone()
 
 
-def release(conn, block_id: str, *, expected_version: int, now: datetime) -> int:
-    """Guarded UPDATE: 0 rows affected means the block changed concurrently (or was already released)."""
+def release(conn, block_id: str, *, expected_version: int, now: datetime, trace_id: str) -> int:
+    """Guarded UPDATE: 0 rows affected means the block changed concurrently (or was already released).
+    trace_id becomes the release request's trace, so an outbox retry of the released event keeps that trace."""
     with conn.cursor() as cur:
         return cur.execute("UPDATE host_blocks SET status = 'released', version = version + 1, publish_pending = TRUE, "
-                           "updated_datetime = %s WHERE block_id = %s AND status = 'active' AND version = %s",
-                           (now, block_id, expected_version))
+                           "trace_id = %s, updated_datetime = %s "
+                           "WHERE block_id = %s AND status = 'active' AND version = %s",
+                           (trace_id, now, block_id, expected_version))
 
 
 def list_for_property(conn, property_id: str, *, include_released: bool) -> list[dict[str, Any]]:

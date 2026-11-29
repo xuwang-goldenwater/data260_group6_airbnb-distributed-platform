@@ -4,6 +4,10 @@
     python services/ai/scripts/run_demo.py agent-timeout  --launch      # task 4.7
     python services/ai/scripts/run_demo.py invalid-output --launch      # task 5.4 (harness)
     python services/ai/scripts/run_demo.py latency        --launch      # task 5.4 (p50 / p95)
+    python services/ai/scripts/run_demo.py all-requests   --launch      # all 50 benchmark requests
+
+Add --reflect to any scenario to run the agents with AGENT_REFLECT=on (Role E's reflection, 7.5.3).
+Results are then compared with the *_reflect benchmark runs and written to <scenario>_reflect.json.
 
 Needs Kafka and MongoDB (`docker compose -f infra/docker-compose.yml up -d kafka mongodb`).
 --launch starts the API, the Chair and the four agent workers itself (and stops them afterwards),
@@ -33,7 +37,7 @@ sys.path.insert(0, str(AI_DIR))
 from ai_core.agents_bridge import chair_rules, round0_payload  # noqa: E402
 from ai_core.auth import make_token                            # noqa: E402
 from ai_core.config import (T_APPROVALS, T_DLQ, T_PARSED, T_REQUESTS, T_RESULTS, T_ROUND0,  # noqa: E402
-                            T_ROUND1, T_ROUND2, EXPECTED_AGENTS, Settings)
+                            T_ROUND1, T_ROUND2, EXPECTED_AGENTS, Settings, reflect_enabled)
 
 BENCH = {r["request_id"]: r for r in json.loads((REPO / "benchmarks/requests.json").read_text())["requests"]}
 OUT_DIR = REPO / "reports" / "perf" / "ai"
@@ -135,8 +139,25 @@ def run_one(api: str, token: str, request_id: str, config: str, wait_s: float) -
 
 
 def offline(request_id: str, config: str) -> dict:
+    """The offline decision for this request, with reflection when AGENT_REFLECT is on.
+    Same as benchmarks/run_debate.py: an agent whose reflection rejects its ranking is left out."""
     q = BENCH[request_id]["expected_parse"]
-    return chair_rules.run({a: round0_payload(a, q) for a in EXPECTED_AGENTS[config]}, config)
+    reflect = reflect_enabled()
+    opinions = {a: round0_payload(a, q, reflect=reflect) for a in EXPECTED_AGENTS[config]}
+    return chair_rules.run({a: o for a, o in opinions.items() if o.get("status") != "error"}, config)
+
+
+def benchmark_trace(request_id: str, config: str) -> dict | None:
+    """Role E's committed benchmark run for this request (traces_<config>[_reflect].jsonl)."""
+    suffix = "_reflect" if reflect_enabled() else ""
+    path = REPO / "benchmarks" / "results" / f"traces_{config}{suffix}.jsonl"
+    if not path.exists():
+        return None
+    for line in path.read_text().splitlines():
+        t = json.loads(line)
+        if t["request_id"] == request_id:
+            return t
+    return None
 
 
 def pct(values, q):
@@ -147,8 +168,9 @@ def pct(values, q):
 # ------------------------------------------------------------------ scenarios
 def scenario_runs(args, token):
     ids = {"three-debates": ["R07", "R35", "R45"], "agent-timeout": ["R07"], "invalid-output": ["R13"],
-           "latency": [f"R{n:02d}" for n in range(1, args.n + 1)]}[args.scenario]
-    if args.scenario == "latency":         # one after another: measures latency, not queueing
+           "latency": [f"R{n:02d}" for n in range(1, args.n + 1)],
+           "all-requests": sorted(BENCH)}[args.scenario]
+    if args.scenario in ("latency", "all-requests"):   # one after another: measures latency, not queueing
         return [run_one(args.api, token, rid, args.config, args.wait_s) for rid in ids]
     with ThreadPoolExecutor(max_workers=len(ids)) as pool:      # all at once: interleaved on Kafka
         return list(pool.map(lambda rid: run_one(args.api, token, rid, args.config, args.wait_s), ids))
@@ -166,6 +188,15 @@ def check(scenario, runs, config, round_timeout_s):
             exp = offline(r["request_id"], config)
             ok(f"{r['request_id']}: Kafka result == offline benchmark",
                r["recommendation"] == exp["recommendation"] and r["final_ranking"] == exp["final_ranking"])
+    if scenario == "all-requests":
+        same = []
+        for r in runs:
+            t = benchmark_trace(r["request_id"], config)
+            if t is not None and r["status"] != "no result":
+                same.append(r["final_ranking"] == t["final_ranking"] and r["recommendation"] == t["recommendation"])
+                r["matches_benchmark"] = same[-1]
+        ok(f"live final_ranking == committed benchmark run on {sum(same)}/{len(same)} requests",
+           same and all(same))
     if scenario == "agent-timeout":
         r = runs[0]
         ok("partial result marked with the missing agent", "fairness timed out in round 0" in r.get("limitations", []))
@@ -180,7 +211,8 @@ def check(scenario, runs, config, round_timeout_s):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "latency"])
+    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "latency", "all-requests"])
+    ap.add_argument("--reflect", action="store_true", help="agents run reflection (AGENT_REFLECT=on)")
     ap.add_argument("--launch", action="store_true", help="start API + Chair + agents for this run")
     ap.add_argument("--port", type=int, default=8005)
     ap.add_argument("--api", default=None)
@@ -190,6 +222,8 @@ def main() -> None:
     ap.add_argument("-n", type=int, default=10, help="requests for the latency scenario")
     args = ap.parse_args()
     args.api = args.api or f"http://localhost:{args.port}"
+    if args.reflect:
+        os.environ["AGENT_REFLECT"] = "on"      # inherited by the launched agent workers
 
     procs = launch(args.scenario, args.port, args.round_timeout_s) if args.launch else []
     try:
@@ -207,13 +241,14 @@ def main() -> None:
     e2e = [r["end_to_end_s"] for r in runs if "end_to_end_s" in r]
     report = {
         "scenario": args.scenario, "config": args.config, "round_timeout_s": args.round_timeout_s,
+        "agent_reflect": reflect_enabled(),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "wall_clock_s": wall,
         "latency_s": {"n": len(e2e), "p50": pct(e2e, 50), "p95": pct(e2e, 95), "max": max(e2e) if e2e else None,
                       "mean": round(statistics.mean(e2e), 3) if e2e else None},
         "checks": checks, "runs": runs,
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUT_DIR / f"{args.scenario}.json"
+    out = OUT_DIR / f"{args.scenario}{'_reflect' if reflect_enabled() else ''}.json"
     out.write_text(json.dumps(report, indent=2))
 
     for r in runs:

@@ -152,7 +152,8 @@ class ChairCore:
             return []
         try:
             if p.get("status", "completed") != "completed":
-                raise InvalidAgentOutput("AGENT_ERROR", f"{agent}: status {p.get('status')}")
+                code = (p.get("error") or {}).get("code") or "AGENT_ERROR"     # e.g. REFLECTION_REJECTED
+                raise InvalidAgentOutput(code, f"{agent}: status {p.get('status')}")
             check_round0(agent, p)
             d["round0"][agent] = p
         except InvalidAgentOutput as exc:

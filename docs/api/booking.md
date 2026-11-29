@@ -169,6 +169,8 @@ Because the primary key is `(property_id, night_date)`, MySQL physically cannot 
 
 ## POST `/bookings/create`
 
+**[impl]** Also served as `POST /bookings/request`, the name in the assignment's minimum endpoint list (section 6). Both names run the same handler and share idempotency records, so a retry with the same `Idempotency-Key` under either name returns the original reservation.
+
 Guest requests a stay. Asynchronous: the API validates and records the request, publishes `booking.requested`, and returns `202`.
 
 Headers:
@@ -307,6 +309,16 @@ Response `200`:
 ## POST `/bookings/byHost`
 
 Same request and response shape as `/bookings/byGuest`, for reservations on the authenticated host's properties. Adds an optional `property_id` filter. Each item also includes `guest_id` and `guest_count`. A caller without a host profile → `403 HOST_PROFILE_REQUIRED`.
+
+## POST `/bookings/byProperty`
+
+**[impl]** The assignment's name (section 6) for one property's reservations. Same request and response as `/bookings/byHost`, but `property_id` is required, and the caller must be that property's host.
+
+| Case | Response |
+|---|---|
+| `property_id` missing | `400 VALIDATION_ERROR` |
+| Unknown property | `404 PROPERTY_NOT_FOUND` |
+| Caller is not the property's host | `403 NOT_PROPERTY_HOST` |
 
 ## POST `/bookings/approve`
 

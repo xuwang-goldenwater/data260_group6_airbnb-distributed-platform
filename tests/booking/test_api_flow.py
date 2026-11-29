@@ -290,3 +290,31 @@ def test_rate_limit_429(client, auth):
     assert create(client, auth).status_code == 202
     r = create(client, auth, b=body(20, 22))
     assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED" and "Retry-After" in r.headers
+
+
+# --------------------------------------------------------------------------------------- spec section 6 names
+def test_bookings_request_is_the_same_operation_as_create(client, auth, producer):
+    r = client.post("/bookings/request", json=body(), headers=auth(GUEST, key="spec-name-1"))
+    assert r.status_code == 202 and r.json()["status"] == "requested"
+    assert producer.topics() == ["booking.requested"]
+    # Same Idempotency-Key on the other name replays the same reservation instead of creating a second one.
+    again = client.post("/bookings/create", json=body(), headers=auth(GUEST, key="spec-name-1"))
+    assert again.json()["reservation_id"] == r.json()["reservation_id"]
+    assert again.headers.get("Idempotent-Replayed") == "true" and producer.topics() == ["booking.requested"]
+
+
+def test_bookings_by_property(client, auth, worker, producer):
+    for i in range(2):
+        create(client, auth, b=body(10 + 3 * i, 12 + 3 * i))
+    run_worker_on_requested(worker, producer)
+    r = client.post("/bookings/byProperty", json={"property_id": P}, headers=auth(HOST, key=None))
+    assert r.status_code == 200 and r.json()["total"] == 2
+    assert {i["property_id"] for i in r.json()["items"]} == {P} and {"guest_id", "guest_count"} <= set(r.json()["items"][0])
+    for b, sub, status, code in [
+        ({}, HOST, 400, "VALIDATION_ERROR"),
+        ({"property_id": "property-9999"}, HOST, 404, "PROPERTY_NOT_FOUND"),
+        ({"property_id": "property-2002"}, HOST, 403, "NOT_PROPERTY_HOST"),   # owned by host-502
+        ({"property_id": P}, GUEST, 403, "NOT_PROPERTY_HOST"),
+    ]:
+        r = client.post("/bookings/byProperty", json=b, headers=auth(sub, key=None))
+        assert r.status_code == status and r.json()["error"]["code"] == code, (b, sub, r.text)

@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import agents_bridge, envelope as env
-from .config import T_PARSED, T_ROUND0, T_ROUND2
+from .config import T_PARSED, T_ROUND0, T_ROUND2, reflect_enabled
 
 Outgoing = tuple[str, str, dict[str, Any]]
 
@@ -30,8 +30,10 @@ def round0_step(agent_id: str, event: dict[str, Any]) -> list[Outgoing]:
     if p.get("request") is None:
         return []                       # parse failed: the Chair publishes the failed result
     try:
-        body = agents_bridge.round0_payload(agent_id, p["request"])
-        payload = {**body, "round": 0, "agent_id": agent_id, "status": "completed", "error": None}
+        body = agents_bridge.round0_payload(agent_id, p["request"], reflect=reflect_enabled())
+        # a ranking rejected by reflection keeps status "error" and its REFLECTION_REJECTED error
+        payload = {**body, "round": 0, "agent_id": agent_id,
+                   "status": body.get("status", "completed"), "error": body.get("error")}
     except Exception as exc:            # report the failure instead of going silent
         payload = {"round": 0, "agent_id": agent_id, "status": "error",
                    "error": {"code": "AGENT_ERROR", "message": str(exc)}}
@@ -44,7 +46,7 @@ def round2_step(agent_id: str, event: dict[str, Any]) -> list[Outgoing]:
     p = event["payload"]
     if agent_id not in p.get("target_agent_ids", []):
         return []
-    own = agents_bridge.round0_payload(agent_id, p["request"])     # deterministic: same as Round 0
+    own = agents_bridge.round0_payload(agent_id, p["request"], reflect=reflect_enabled())  # same as Round 0
     vote = agents_bridge.round2_vote(agent_id, own, p["original_property_id"], p["challenger_property_id"])
     answers = [{"question_id": q["question_id"], "answer": vote["reason"], "evidence_ids": vote["evidence_ids"]}
                for q in p.get("questions", []) if q.get("target_agent_id") == agent_id]

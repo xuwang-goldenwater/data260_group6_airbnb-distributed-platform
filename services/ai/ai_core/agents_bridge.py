@@ -22,6 +22,7 @@ import alternatives  # noqa: E402  (Role E: explanation-v2, services/agents/alte
 import chair as chair_rules  # noqa: E402  (Role E: services/agents/chair.py)
 import fairness  # noqa: E402
 import matching  # noqa: E402
+import reflection  # noqa: E402  (Role E: services/agents/reflection.py, 7.5.3)
 import risk  # noqa: E402
 
 ANALYSIS_AGENTS = ("matching", "risk", "fairness")
@@ -32,19 +33,29 @@ def _seed() -> dict[str, Any]:
     seed_dir = str(REPO_ROOT / "data" / "seed" / "generated")
     props, blocked = matching.load_seed(seed_dir)
     reviews, cancels = risk.load_evidence(seed_dir)
+    # reflection.known_ids() reads seed files relative to the cwd; load them from the repo root once
+    reflection._KNOWN = reflection._known_ids(seed_dir)
     return {"props": props, "blocked": blocked, "reviews": reviews, "cancels": cancels}
 
 
-def round0_payload(agent_id: str, request: dict[str, Any]) -> dict[str, Any]:
-    """Run one analysis agent on a structured request and return its Round 0 payload."""
+def round0_payload(agent_id: str, request: dict[str, Any], reflect: bool = False) -> dict[str, Any]:
+    """Run one analysis agent on a structured request and return its Round 0 payload.
+
+    reflect=True runs Role E's reflection step on the ranking (5 checks, at most 2 cycles), exactly
+    as `benchmarks/run_debate.py --reflect` does. The payload then carries a "reflection" object,
+    and a rejected ranking comes back with status "error" / REFLECTION_REJECTED."""
     s = _seed()
     if agent_id == "matching":
-        return matching.rank(request, s["props"], s["blocked"])
-    if agent_id == "risk":
-        return risk.rank(request, s["props"], s["blocked"], s["reviews"], s["cancels"])
-    if agent_id == "fairness":
-        return fairness.rank(request, s["props"], s["blocked"])
-    raise ValueError(f"unknown analysis agent {agent_id!r}")
+        out = matching.rank(request, s["props"], s["blocked"])
+    elif agent_id == "risk":
+        out = risk.rank(request, s["props"], s["blocked"], s["reviews"], s["cancels"])
+    elif agent_id == "fairness":
+        out = fairness.rank(request, s["props"], s["blocked"])
+    else:
+        raise ValueError(f"unknown analysis agent {agent_id!r}")
+    if reflect:
+        out = reflection.reflect(out, request, s["props"], s["blocked"], s["reviews"], s["cancels"])
+    return out
 
 
 def round2_vote(agent_id: str, own_round0: dict[str, Any], original: str, challenger: str) -> dict[str, Any]:

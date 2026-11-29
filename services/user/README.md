@@ -7,6 +7,9 @@ remain applicable.
 Profile update/delete/search and property save/unsave are documented in
 [`PROFILE_WRITES.md`](PROFILE_WRITES.md).
 
+Authenticated Guest/Host creation and its trusted-issuer subject policy are
+documented in [`CREATION.md`](CREATION.md).
+
 This first implementation slice connects the existing MySQL schema and imported
 seed to two FastAPI services. It does not create or reset tables. It does not
 change the CSV labels, benchmark results, Booking service, or AI service.
@@ -162,12 +165,13 @@ AI also continues its existing seed-based bridge until D/E explicitly switch it.
 
 ## Scope still to implement
 
-Guest/host creation, Kafka view events,
-Guest/host creation, Redis invalidation,
-frontend pages, login/registration and search load tests are later slices.
+Public credential registration/login, frontend pages and the remaining search
+load/index comparison evidence are later work. Guest/Host profile creation now
+uses already authenticated, issuer-provisioned subjects; it does not implement
+credential authentication or a public token issuer.
 Optional Redis search caching/invalidation and a real cache-on/off measurement
-script are documented in [`../property/CACHE.md`](../property/CACHE.md). No
-performance result is claimed until that script is run against live services.
+script are documented in [`../property/CACHE.md`](../property/CACHE.md). Committed
+local results are in `reports/perf/property/`; no speedup was observed in that run.
 Property writes now implement HTTP idempotency and enqueue create/update/archive
 events; the separate outbox relay must run to deliver them. Guest property-detail
 reads now queue `property.viewed`; see [`../property/VIEWS.md`](../property/VIEWS.md).

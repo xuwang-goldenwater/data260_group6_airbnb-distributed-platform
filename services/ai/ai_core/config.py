@@ -18,6 +18,13 @@ T_RESULTS = "ai.results"
 T_APPROVALS = "ai.approvals"
 T_DLQ = "platform.dlq"
 
+def reflect_enabled() -> bool:
+    """AGENT_REFLECT=on makes every analysis agent run Role E's reflection step (assignment 7.5.3)
+    on its Round 0 ranking before publishing it. Default off: the live system then behaves exactly
+    like the plain benchmark runs. Read on every call so a test or a restart can switch it."""
+    return os.environ.get("AGENT_REFLECT", "off").strip().lower() in ("on", "1", "true", "yes")
+
+
 # evaluation_config -> agents the Chair waits for (docs/api/ai.md "expected agents")
 EXPECTED_AGENTS = {
     "single_agent": ["matching"],

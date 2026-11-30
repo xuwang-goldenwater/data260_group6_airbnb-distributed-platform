@@ -81,14 +81,15 @@ def test_completion_is_written_once():
 
 
 def test_report_math():
-    docs = [{"config": "B", "status": "completed", "accepted_at": 0.0, "completed_at": 2.0 + i,
+    docs = [{"config": "B+S", "status": "completed", "request_id": str(i), "accepted_at": 0.0, "completed_at": 2.0 + i,
              "parse_cache": "miss" if i < 2 else "exact", "model_calls": 1 if i < 2 else 0,
              "search_cache": "BYPASS"} for i in range(4)]
-    docs.append({"config": "B", "status": "failed", "accepted_at": 1.0, "completed_at": 1.5})
+    docs.append({"config": "B+S", "status": "failed", "request_id": "9", "accepted_at": 1.0, "completed_at": 1.5})
     s = report.summarize("r", docs)
     assert s["completed"] == 4 and s["failed"] == 1 and s["window_s"] == 5.0
     assert s["completed_per_s"] == 0.8 and s["model_calls"] == 2 and s["parse_cache_hit_rate"] == 0.5
     assert s["error_rate"] == 0.2 and s["e2e_p50_ms"] == 3500.0
+    assert s["status"] == "INCOMPLETE"                       # one stored failure
 
 
 def test_api_sync_and_kafka_modes():
@@ -134,3 +135,72 @@ def test_workload_is_fixed():
     assert len(lines) == 100 and sum(i.endswith("-para") for i in ids) == 50
     import make_workload
     assert [cid for cid, _ in make_workload.build()] == ids
+
+
+# ---------------------------------------------------------------- review fixes (#53)
+def _sync_client(store, model=None, search_fn=search):
+    from fastapi.testclient import TestClient
+    import api
+    pipe = core.Pipeline(core.ParseCache(False), search=search_fn, model_call=model or Model())
+    return TestClient(api.create_app("B", "sync", store, pipe))
+
+
+def test_non_object_model_output_is_a_recorded_failure_not_a_500():
+    pytest.importorskip("fastapi")
+    store = core.MemoryStore()
+    r = _sync_client(store, Model(["[]", "[]"])).post(
+        "/perf/search", json={"text": "two nights", "request_id": "x1"}, headers={"X-Run-Id": "t"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "INVALID_AGENT_OUTPUT"
+    d = store.docs("t")[0]
+    assert d["status"] == "failed" and d["error"].startswith("INVALID_AGENT_OUTPUT")
+
+
+def test_unexpected_error_is_recorded_before_the_500():
+    pytest.importorskip("fastapi")
+    store = core.MemoryStore()
+
+    def broken(q):
+        raise ValueError("bad search response")
+    r = _sync_client(store, search_fn=broken).post(
+        "/perf/search", json={"text": "two nights", "request_id": "x2"}, headers={"X-Run-Id": "t"})
+    assert r.status_code == 500
+    assert store.docs("t")[0]["status"] == "failed" and store.docs("t")[0]["error"].startswith("INTERNAL")
+
+
+def test_worker_records_permanent_errors_and_dlq():
+    pytest.importorskip("jsonschema")
+    import worker
+    store = core.MemoryStore()
+
+    def broken(q):
+        raise ValueError("boom")
+    handle = worker.make_handler(core.Pipeline(core.ParseCache(False), search=broken, model_call=Model()), store)
+    store.accept("r", "1", "trip", "B+S+K", 0.0)
+    assert handle({"payload": {"run_id": "r", "request_id": "1", "text": "trip"}}) == "failed"
+    assert store.docs("r")[0]["status"] == "failed"
+    with pytest.raises(worker.shared.PermanentError):
+        handle({"payload": {"run_id": "r"}})
+    store.accept("r", "2", "trip", "B+S+K", 0.0)                 # retries exhausted -> DLQ -> failed
+    assert worker.record_dlq(store, json.dumps({"payload": {"run_id": "r", "request_id": "2"}}).encode())
+    assert {d["request_id"]: d["status"] for d in store.docs("r")}["2"] == "failed"
+    assert not worker.record_dlq(store, b"not json")
+
+
+def _doc(i, config="B+S+K+Other", search_cache="HIT", status="completed"):
+    return {"config": config, "status": status, "request_id": str(i), "accepted_at": 0.0, "completed_at": 1.0 + i,
+            "parse_cache": "miss", "model_calls": 1, "search_cache": search_cache}
+
+
+def test_report_marks_incomplete_and_invalid_runs_and_refuses_to_chart(tmp_path):
+    complete = report.summarize("ok", [_doc(0, search_cache="MISS"), _doc(1)])
+    assert complete["status"] == "COMPLETE"
+    pending = report.summarize("p", [_doc(0, search_cache="MISS"), _doc(1), dict(_doc(2), status="accepted")])
+    assert pending["status"] == "INCOMPLETE" and "pending" in pending["problems"][0]
+    rows = [{"request_id": "0", "status": "202", "elapsed_ms": "5"}, {"request_id": "9", "status": "0", "elapsed_ms": "5"}]
+    missing = report.summarize("m", [_doc(0, search_cache="MISS"), _doc(1)], rows)
+    assert missing["missing"] == 1 and missing["client_http_errors"] == 1 and missing["status"] == "INCOMPLETE"
+    warm = report.summarize("w", [_doc(0), _doc(1)])               # Other with HITs only: not cold
+    assert warm["status"] == "INVALID" and any("MISS" in p for p in warm["problems"])
+    wrong = report.summarize("x", [_doc(0, config="B", search_cache="HIT")])
+    assert wrong["status"] == "INVALID"
+    assert report.chart([complete, pending], tmp_path / "c.png") is False and not (tmp_path / "c.png").exists()

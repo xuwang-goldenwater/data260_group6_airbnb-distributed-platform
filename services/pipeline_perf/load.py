@@ -29,6 +29,12 @@ def main():
     a.add_argument("--timeout", type=float, default=1800)
     a.add_argument("--drain-timeout", type=float, default=1800)
     args = a.parse_args()
+    try:
+        with urllib.request.urlopen(f"{args.url}/perf/progress?run_id={args.run_id}", timeout=10) as r:
+            if json.loads(r.read())["accepted"]:
+                raise SystemExit(f"run id {args.run_id} already has stored requests; use a new --run-id")
+    except urllib.error.URLError as e:
+        raise SystemExit(f"API not reachable at {args.url}: {e}")
     cases = [line.rstrip("\n").split("\t", 1) for line in (HERE / "workload.tsv").read_text().splitlines()]
     nxt, lock, rows = [0], threading.Lock(), []
     barrier = threading.Barrier(args.threads)

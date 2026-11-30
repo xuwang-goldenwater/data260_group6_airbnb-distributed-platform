@@ -9,9 +9,11 @@ skipped, so the completion time is never written twice.
   python services/pipeline_perf/worker.py --semantic-cache on --search-url http://127.0.0.1:8014
 """
 import argparse
+import json
 import logging
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,14 +27,27 @@ log = logging.getLogger("pipeline-worker")
 def make_handler(pipeline, store):
     def handle(event):
         p = event["payload"]
+        if not all(isinstance(p.get(k), str) and p.get(k) for k in ("run_id", "request_id", "text")):
+            raise shared.PermanentError("INVALID_PAYLOAD", "run_id, request_id and text are required")
         if store.is_done(p["run_id"], p["request_id"]):
             return "duplicate"
-        run_and_record(pipeline, store, p["run_id"], p["request_id"], p["text"])
-        return "done"
+        # transient errors propagate -> shared retry 0.2/1/5 s -> platform.dlq (recorded by record_dlq)
+        out = run_and_record(pipeline, store, p["run_id"], p["request_id"], p["text"])
+        return "done" if out is not None else "failed"
     return handle
 
 
-def consume(index, handler, stop):
+def record_dlq(store, value, reason="DLQ: retries exhausted or invalid record"):
+    """A record sent to platform.dlq must not leave its request pending: mark it failed if it can be identified."""
+    try:
+        p = json.loads(value)["payload"]
+        run_id, request_id = p["run_id"], p["request_id"]
+    except Exception:                                             # noqa: BLE001 - unidentifiable: nothing to mark
+        return False
+    return store.finish(run_id, request_id, "failed", {"error": reason}, time.time())
+
+
+def consume(index, handler, stop, store):
     from confluent_kafka import Consumer
     c = Consumer({"bootstrap.servers": BOOTSTRAP, "group.id": GROUP, "client.id": f"perf-worker-{index}",
                   "enable.auto.commit": False, "auto.offset.reset": "earliest"})
@@ -48,7 +63,8 @@ def consume(index, handler, stop):
                                        lambda: c.commit(message=msg, asynchronous=False),
                                        group=GROUP, is_transient=lambda e: isinstance(e, TRANSIENT))
         if result == "dlq":
-            log.warning("record %s:%s:%s sent to platform.dlq", meta.topic, meta.partition, meta.offset)
+            record_dlq(store, msg.value())
+            log.warning("record %s:%s:%s sent to platform.dlq; request marked failed", meta.topic, meta.partition, meta.offset)
     c.close()
 
 
@@ -61,8 +77,9 @@ if __name__ == "__main__":
     args = a.parse_args()
     ensure_topics()
     pipeline = Pipeline(ParseCache(args.semantic_cache == "on"), args.search_url)
-    handler, stop = make_handler(pipeline, MongoStore()), threading.Event()
-    threads = [threading.Thread(target=consume, args=(i, handler, stop), daemon=True) for i in range(args.consumers)]
+    store = MongoStore()
+    handler, stop = make_handler(pipeline, store), threading.Event()
+    threads = [threading.Thread(target=consume, args=(i, handler, stop, store), daemon=True) for i in range(args.consumers)]
     for t in threads:
         t.start()
     log.info("worker up: %d consumers, group %s, semantic cache %s, search %s",

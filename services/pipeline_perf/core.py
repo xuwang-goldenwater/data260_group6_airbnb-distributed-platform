@@ -37,6 +37,7 @@ agent_parser = _load("perf_agent_parser", "parser.py")
 semantic_cache = _load("perf_semantic_cache", "semantic_cache.py")
 
 TOPIC = "perf.search.requested"
+SEARCH_CACHE_KEY_PATTERN = "property-search:v1:*"     # Carol's Redis search cache keys (listings_core/search_cache.py)
 TRANSIENT = (urllib.error.URLError, TimeoutError, ConnectionError)
 
 
@@ -88,10 +89,13 @@ def parse_with_model(text, call=None):
     for attempt in (1, 2):
         content = call(messages)                        # URLError propagates: transient
         try:
-            q = agent_parser.normalize(json.loads(content))
+            raw = json.loads(content)
+            if not isinstance(raw, dict):
+                raise TypeError(f"expected a JSON object, got {type(raw).__name__}")
+            q = agent_parser.normalize(raw)
             problems = agent_parser.validate(q)
-        except (json.JSONDecodeError, KeyError, TypeError) as e:
-            problems = [f"output was not valid JSON: {e}"]
+        except (ValueError, KeyError, TypeError, AttributeError) as e:   # JSONDecodeError is a ValueError
+            problems = [f"output was not a valid JSON object: {e}"]
         if not problems:
             return q, attempt
         messages += [{"role": "assistant", "content": content},
@@ -205,12 +209,20 @@ class MemoryStore:
 
 
 def run_and_record(pipeline, store, run_id, request_id, text, clock=time.time):
-    """Do the work and write the completion. ParseFailed is recorded as failed (not retried);
-    transient errors propagate so the caller (HTTP 503 or the Kafka retry policy) handles them."""
+    """Do the work and write a terminal status. Every request ends completed or failed:
+      ParseFailed           -> failed INVALID_AGENT_OUTPUT (permanent, not retried)
+      any other non-transient error -> failed INTERNAL (permanent)
+      TRANSIENT errors      -> propagate; the caller retries or records the failure
+    Returns the result dict, or None when the request failed."""
     try:
         out = pipeline.process(text)
     except ParseFailed as e:
         store.finish(run_id, request_id, "failed", {"error": f"INVALID_AGENT_OUTPUT: {e}"}, clock())
+        return None
+    except TRANSIENT:
+        raise
+    except Exception as e:                                        # noqa: BLE001 - must never stay pending
+        store.finish(run_id, request_id, "failed", {"error": f"INTERNAL: {type(e).__name__}: {e}"[:300]}, clock())
         return None
     store.finish(run_id, request_id, "completed", out, clock())
     return out

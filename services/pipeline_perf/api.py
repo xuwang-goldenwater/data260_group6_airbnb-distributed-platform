@@ -55,10 +55,13 @@ def create_app(config, mode, store, pipeline=None, publisher=None, clock=time.ti
         try:
             out = run_and_record(pipeline, store, x_run_id, rid, body.text, clock)
         except TRANSIENT as e:
-            store.finish(x_run_id, rid, "failed", {"error": f"DEPENDENCY_UNAVAILABLE: {e}"}, clock())
+            store.finish(x_run_id, rid, "failed", {"error": f"DEPENDENCY_UNAVAILABLE: {e}"[:300]}, clock())
             return JSONResponse({"error": {"code": "DEPENDENCY_UNAVAILABLE", "retryable": True}}, status_code=503)
         if out is None:
-            return JSONResponse({"error": {"code": "INVALID_AGENT_OUTPUT"}}, status_code=422)
+            err = next((d.get("error", "") for d in store.docs(x_run_id) if d["request_id"] == rid), "")
+            code = err.split(":", 1)[0] or "FAILED"
+            return JSONResponse({"error": {"code": code, "request_id": rid}},
+                                status_code=422 if code == "INVALID_AGENT_OUTPUT" else 500)
         return {"request_id": rid, "status": "completed", "parse_cache": out["parse_cache"],
                 "search_cache": out["search_cache"], "top_property_ids": out["top_property_ids"]}
 

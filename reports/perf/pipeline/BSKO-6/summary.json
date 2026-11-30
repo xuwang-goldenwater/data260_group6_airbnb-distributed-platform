@@ -1,0 +1,37 @@
+{
+  "run_id": "BSKO-6",
+  "config": "B+S+K+Other",
+  "accepted": 200,
+  "completed": 200,
+  "failed": 0,
+  "pending": 0,
+  "window_s": 418.91,
+  "completed_per_s": 0.477,
+  "e2e_mean_ms": 331921.3,
+  "e2e_p50_ms": 392012.4,
+  "e2e_p95_ms": 414332.9,
+  "e2e_p99_ms": 418585.1,
+  "error_rate": 0.0,
+  "model_calls": 53,
+  "parse_cache": {
+    "exact": 48,
+    "miss": 53,
+    "semantic": 99
+  },
+  "parse_cache_hit_rate": 0.735,
+  "search_cache": {
+    "HIT": 142,
+    "MISS": 58
+  },
+  "failure_reasons": {},
+  "client_requests": 200,
+  "client_http_errors": 0,
+  "client_status_counts": {
+    "202": 200
+  },
+  "missing": 0,
+  "client_http_p50_ms": 122.9,
+  "client_http_p95_ms": 149.9,
+  "status": "COMPLETE",
+  "problems": []
+}

@@ -1,0 +1,41 @@
+{
+  "run_id": "BSKO-3",
+  "config": "B+S+K+Other",
+  "accepted": 200,
+  "completed": 66,
+  "failed": 134,
+  "pending": 0,
+  "window_s": 334.84,
+  "completed_per_s": 0.197,
+  "e2e_mean_ms": 219442.9,
+  "e2e_p50_ms": 242976.3,
+  "e2e_p95_ms": 334388.3,
+  "e2e_p99_ms": 334531.3,
+  "error_rate": 0.67,
+  "model_calls": 40,
+  "parse_cache": {
+    "exact": 12,
+    "miss": 40,
+    "semantic": 14
+  },
+  "parse_cache_hit_rate": 0.394,
+  "search_cache": {
+    "HIT": 28,
+    "MISS": 38
+  },
+  "failure_reasons": [
+    "DLQ: retries exhausted or invalid record"
+  ],
+  "client_requests": 200,
+  "client_http_errors": 0,
+  "client_status_counts": {
+    "202": 200
+  },
+  "missing": 0,
+  "client_http_p50_ms": 199.9,
+  "client_http_p95_ms": 220.1,
+  "status": "INCOMPLETE",
+  "problems": [
+    "134 stored failures"
+  ]
+}

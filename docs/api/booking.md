@@ -554,6 +554,8 @@ Response `200`:
   "funnel": {"views": 420, "saves": 38, "requests": 12, "confirmed": 8},
   "occupancy_rate": 0.62,
   "revenue": 6240.0,
+  "average_nightly_price": 196.5,
+  "average_listed_price": 200.0,
   "cancellations": {"by_guest": 1, "by_host": 0},
   "declined": 2,
   "average_rating": 4.7,
@@ -567,12 +569,14 @@ Response `200`:
 | `median_response_minutes` | Booking: time from `pending_host` to `confirmed`/`declined` in status history |
 | `views`, `saves` | Analytics service (C), from `property.viewed` / `property.saved` |
 | `average_rating` | Property service (A) aggregate `rating` |
+| `average_nightly_price` | Booking MySQL: `reservations.nightly_price` snapshot of confirmed/completed stays, weighted by nights |
+| `average_listed_price` | Property data (A): current `nightly_price` of the host's active properties |
 
 If Analytics is unavailable, `views` and `saves` are returned as `null` and the rest of the dashboard still loads.
 
 **[impl] Window semantics.** Window = the last `days` days (UTC).
 - Guest: `bookings_in_window`, `status_summary` (current status) and `total_spent` (confirmed + completed) count reservations *created* in the window; `upcoming` = requested / pending_host / confirmed with `check_in ≥ today` (max 10).
-- Host: `requests`, `confirmed`, `declined` and `cancellations` count status-history transitions *that happened* in the window (cancellations split by `cancelled_by`); `revenue` = total price of reservations confirmed in the window that are still confirmed/completed; `occupancy_rate` = nights in `[today − days, today)` held by confirmed/completed stays ÷ (active properties × days); `median_response_minutes` = median time from `pending_host` to `confirmed`/`declined` for decisions in the window (`null` if none); `average_rating` = review-count-weighted mean of the host's property ratings. A `property_id` that is not the caller's → `403 NOT_PROPERTY_HOST`.
+- Host: `requests`, `confirmed`, `declined` and `cancellations` count status-history transitions *that happened* in the window (cancellations split by `cancelled_by`); `revenue` = total price of reservations confirmed in the window that are still confirmed/completed; `occupancy_rate` = nights in `[today − days, today)` held by confirmed/completed stays ÷ (active properties × days); `median_response_minutes` = median time from `pending_host` to `confirmed`/`declined` for decisions in the window (`null` if none); `average_rating` = review-count-weighted mean of the host's property ratings; `average_nightly_price` = night-weighted mean of the `nightly_price` snapshot over confirmed/completed stays that moved to confirmed or completed in the window (what guests actually paid per night; `null` if none); `average_listed_price` = mean current `nightly_price` of the host's active properties (`null` if none). Both respect `property_id`. A `property_id` that is not the caller's → `403 NOT_PROPERTY_HOST`.
 - Both responses add an optional `sources` object saying where cross-service values came from (`seed`, `user-service`, `analytics-service`, `unavailable`). The host's property list comes from the seed pool until Role A exposes a "properties by host" endpoint.
 
 # Internal Service Interfaces

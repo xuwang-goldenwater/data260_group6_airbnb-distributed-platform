@@ -2,7 +2,8 @@
 
 Host metrics are event-based: a request/confirmation/decline/cancellation counts when its status-history
 transition happened inside the window. Occupancy uses nights in [today-days, today) of the host's active
-properties held by confirmed/completed stays.
+properties held by confirmed/completed stays. average_nightly_price is the night-weighted price guests paid
+(reservations.nightly_price snapshot); average_listed_price is the current price of the host's active listings.
 """
 from __future__ import annotations
 
@@ -56,6 +57,7 @@ def host_dashboard(svc: BookingService, actor: Actor, body: Any) -> dict[str, An
     with svc.db.transaction() as conn:
         transitions = dash_dao.host_transition_counts(conn, actor.sub, property_id, since)
         revenue = dash_dao.host_revenue(conn, actor.sub, property_id, since)
+        paid_price = dash_dao.host_average_nightly_price(conn, actor.sub, property_id, since)
         booked = dash_dao.booked_nights(conn, active_ids, end - timedelta(days=days), end)
         pairs = dash_dao.host_decision_pairs(conn, actor.sub, property_id, since)
     by_status: dict[str, int] = {}
@@ -68,6 +70,7 @@ def host_dashboard(svc: BookingService, actor: Actor, body: Any) -> dict[str, An
     rated = [p for p in props if p.get("review_count")]
     weight = sum(p["review_count"] for p in rated)
     avg_rating = (round(sum(float(p["rating"]) * p["review_count"] for p in rated) / weight, 2) if weight else None)
+    listed = [float(p["nightly_price"]) for p in props if p.get("status") == "active" and p.get("nightly_price") is not None]
     funnel = svc.analytics.host_funnel(actor.sub, days, property_id)
     available_nights = len(active_ids) * days
     return {
@@ -77,11 +80,14 @@ def host_dashboard(svc: BookingService, actor: Actor, body: Any) -> dict[str, An
                    "requests": by_status.get("requested", 0), "confirmed": by_status.get("confirmed", 0)},
         "occupancy_rate": round(booked / available_nights, 4) if available_nights else 0.0,
         "revenue": round(revenue, 2),
+        "average_nightly_price": round(paid_price, 2) if paid_price is not None else None,
+        "average_listed_price": round(sum(listed) / len(listed), 2) if listed else None,
         "cancellations": cancel,
         "declined": by_status.get("declined", 0),
         "average_rating": avg_rating,
         "median_response_minutes": round(statistics.median(minutes)) if minutes else None,
         "sources": {"views_saves": "analytics-service" if funnel else "unavailable",
                     "average_rating": svc.properties.host_list_source,
+                    "average_listed_price": svc.properties.host_list_source,
                     "properties": svc.properties.host_list_source},
     }

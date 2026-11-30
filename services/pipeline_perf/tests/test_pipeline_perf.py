@@ -204,3 +204,107 @@ def test_report_marks_incomplete_and_invalid_runs_and_refuses_to_chart(tmp_path)
     wrong = report.summarize("x", [_doc(0, config="B", search_cache="HIT")])
     assert wrong["status"] == "INVALID"
     assert report.chart([complete, pending], tmp_path / "c.png") is False and not (tmp_path / "c.png").exists()
+
+
+# ---------------------------------------------------------------- DLQ publish failure (#53 review)
+class _Meta:
+    topic, partition, offset, key = "perf.search.requested", 0, 41, None
+
+
+def _event(request_id="1"):
+    import kafka_io
+    return json.dumps(kafka_io.request_event("r", request_id, "two nights in San Jose", "B+S+K")).encode()
+
+
+def _meta(value):
+    import worker
+    ev = json.loads(value)
+    return worker.shared.RecordMeta("perf.search.requested", 0, 41, ev["trace_id"])
+
+
+def test_dlq_publish_failure_leaves_offset_uncommitted_and_rewinds():
+    pytest.importorskip("jsonschema")
+    import worker
+    store = core.MemoryStore()
+    store.accept("r", "1", "trip", "B+S+K", 0.0)
+
+    def down(q):
+        raise core.urllib.error.URLError("search API down")      # transient: retried, then DLQ
+    handler = worker.make_handler(core.Pipeline(core.ParseCache(False), search=down, model_call=Model()), store)
+    calls = {"commit": 0, "rewind": 0, "published": []}
+
+    def publish(topic, key, event):
+        calls["published"].append(topic)
+        raise RuntimeError("kafka delivery failed")             # the DLQ publish itself fails
+    value = _event("1")
+    result = worker.deliver(value, _meta(value), handler, publish,
+                            commit=lambda: calls.__setitem__("commit", calls["commit"] + 1),
+                            rewind=lambda: calls.__setitem__("rewind", calls["rewind"] + 1),
+                            store=store, sleep=lambda s: None, pause_s=0)
+    assert result == "retry" and calls["published"] == ["platform.dlq"]
+    assert calls["commit"] == 0 and calls["rewind"] == 1         # offset NOT committed, record re-read
+    assert store.docs("r")[0]["status"] == "accepted"            # not marked failed: it was not dead-lettered
+
+
+def test_dlq_publish_success_commits_and_marks_failed():
+    pytest.importorskip("jsonschema")
+    import worker
+    store = core.MemoryStore()
+    store.accept("r", "2", "trip", "B+S+K", 0.0)
+
+    def down(q):
+        raise core.urllib.error.URLError("search API down")
+    handler = worker.make_handler(core.Pipeline(core.ParseCache(False), search=down, model_call=Model()), store)
+    calls = {"commit": 0, "rewind": 0}
+    value = _event("2")
+    result = worker.deliver(value, _meta(value), handler, lambda t, k, e: None,
+                            commit=lambda: calls.__setitem__("commit", calls["commit"] + 1),
+                            rewind=lambda: calls.__setitem__("rewind", calls["rewind"] + 1),
+                            store=store, sleep=lambda s: None)
+    assert result == "dlq" and calls == {"commit": 1, "rewind": 0}
+    d = store.docs("r")[0]
+    assert d["status"] == "failed" and "search API down" in d["error"]
+
+
+def test_unexpected_handler_error_goes_to_dlq_not_an_endless_retry():
+    pytest.importorskip("jsonschema")
+    import worker
+    store = core.MemoryStore()
+    store.accept("r", "3", "trip", "B+S+K", 0.0)
+
+    def boom(event):
+        raise ValueError("bug")
+    handler = worker.make_handler(core.Pipeline(core.ParseCache(False), search=search, model_call=Model()), store)
+
+    def wrapped(event):                                          # a bug outside run_and_record
+        try:
+            boom(event)
+        except ValueError as e:
+            raise worker.shared.PermanentError("WORKER_ERROR", str(e)) from e
+    calls = {"commit": 0, "published": []}
+    value = _event("3")
+    result = worker.deliver(value, _meta(value), wrapped, lambda t, k, e: calls["published"].append(t),
+                            commit=lambda: calls.__setitem__("commit", calls["commit"] + 1),
+                            rewind=lambda: None, store=store, sleep=lambda s: None)
+    assert result == "dlq" and calls["published"] == ["platform.dlq"] and calls["commit"] == 1
+    assert store.docs("r")[0]["status"] == "failed"
+
+
+def test_commit_retries_during_rebalance():
+    import worker
+
+    class C:
+        n = 0
+
+        def commit(self, message, asynchronous):
+            C.n += 1
+            if C.n < 3:
+                raise RuntimeError("_WAIT_COORD")
+
+    class M:
+        def partition(self):
+            return 0
+
+        def offset(self):
+            return 7
+    assert worker.commit_with_retry(C(), M(), sleep=lambda s: None) and C.n == 3

@@ -168,7 +168,7 @@ class MongoStore:
     def __init__(self, uri=None, db=None):
         from pymongo import MongoClient
         self.col = MongoClient(uri or os.environ.get("MONGO_URI", "mongodb://localhost:27017"),
-                               serverSelectionTimeoutMS=3000)[db or os.environ.get("MONGO_DB", "airbnb")]["perf_pipeline"]
+                               serverSelectionTimeoutMS=30000, socketTimeoutMS=60000)[db or os.environ.get("MONGO_DB", "airbnb")]["perf_pipeline"]
         self.col.create_index([("run_id", 1), ("completed_at", 1)])
 
     def accept(self, run_id, request_id, text, config, when):

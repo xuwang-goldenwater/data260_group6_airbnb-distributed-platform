@@ -21,6 +21,16 @@ from core import TOPIC, TRANSIENT, MongoStore, ParseCache, Pipeline, run_and_rec
 from kafka_io import BOOTSTRAP, Publisher, ensure_topics, shared  # noqa: E402
 
 GROUP = "perf-pipeline"
+
+
+def is_transient(exc):
+    """Network trouble with Ollama, the search API or MongoDB is retried (0.2/1/5 s), then DLQ."""
+    try:
+        from pymongo.errors import AutoReconnect, NetworkTimeout, ServerSelectionTimeoutError
+        mongo = (AutoReconnect, NetworkTimeout, ServerSelectionTimeoutError)
+    except ImportError:
+        mongo = ()
+    return isinstance(exc, TRANSIENT + mongo)
 LAST_ERROR = {}          # request_id -> last transient error, so a DLQ'd request records the real cause
 log = logging.getLogger("pipeline-worker")
 
@@ -35,8 +45,9 @@ def make_handler(pipeline, store):
         # transient errors propagate -> shared retry 0.2/1/5 s -> platform.dlq (recorded by record_dlq)
         try:
             out = run_and_record(pipeline, store, p["run_id"], p["request_id"], p["text"])
-        except TRANSIENT as e:
-            LAST_ERROR[p["request_id"]] = f"{type(e).__name__}: {e}"[:200]
+        except Exception as e:
+            if is_transient(e):
+                LAST_ERROR[p["request_id"]] = f"{type(e).__name__}: {e}"[:200]
             raise
         LAST_ERROR.pop(p["request_id"], None)
         return "done" if out is not None else "failed"
@@ -67,9 +78,19 @@ def consume(index, handler, stop, store):
             continue
         meta = shared.RecordMeta(msg.topic(), msg.partition(), msg.offset(),
                                  msg.key().decode() if msg.key() else None)
-        result = shared.process_record(msg.value(), meta, handler, pub.publish,
-                                       lambda: c.commit(message=msg, asynchronous=False),
-                                       group=GROUP, is_transient=lambda e: isinstance(e, TRANSIENT))
+        try:
+            result = shared.process_record(msg.value(), meta, handler, pub.publish,
+                                           lambda: c.commit(message=msg, asynchronous=False),
+                                           group=GROUP, is_transient=is_transient)
+        except Exception as e:                                     # noqa: BLE001 - never let a consumer die
+            log.exception("record %s:%s:%s failed unexpectedly", meta.topic, meta.partition, meta.offset)
+            try:
+                record_dlq(store, msg.value(), reason=f"WORKER_ERROR: {type(e).__name__}: {e}"[:300])
+                c.commit(message=msg, asynchronous=False)
+            except Exception:                                      # noqa: BLE001 - store/broker down: retry later
+                log.exception("could not record the failure; record will be redelivered after restart")
+                time.sleep(5)
+            continue
         if result == "dlq":
             record_dlq(store, msg.value())
             log.warning("record %s:%s:%s sent to platform.dlq; request marked failed", meta.topic, meta.partition, meta.offset)

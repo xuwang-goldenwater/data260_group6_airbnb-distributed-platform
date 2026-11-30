@@ -1128,3 +1128,18 @@ Before final approval, the team must confirm:
 3. The exact `property.availability.updated` topic name with B and C.
 4. D/E acceptance of the two internal User/Property interfaces.
 5. Shared entity fields and types in `docs/entities.md`.
+
+## Authenticated personal listing collections
+
+`GET /properties/mine` requires a Host JWT and existing Host profile. Returns
+`{"items": [property, ...], "total": n}` for the authenticated `sub` only,
+including its non-public listings. No client-supplied owner is accepted.
+
+`GET /properties/saved` requires a Guest JWT and active Guest profile. Returns the
+same collection shape for that subject's saved **active** properties. Archived
+listings are excluded. Wrong roles return 403, absent profiles 404, and missing or
+invalid JWTs 401. These local-demo collections are unpaginated; host title/city/ID
+and status filtering is client-side. Public search retains its existing pagination.
+
+The React client and local same-origin relay are documented in
+`frontend/user-property/README.md`; all write authorization remains in the APIs.

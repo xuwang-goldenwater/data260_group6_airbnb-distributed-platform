@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from listings_core.booking import BookingClient
 from listings_core.config import Settings
-from listings_core.http import Actor, authenticate, make_app, unavailable
+from listings_core.http import Actor, ApiError, authenticate, make_app, unavailable
 from listings_core.models import Availability, Candidates, PropertyID, Search
 from listings_core.pool import FrozenPool
 from listings_core.property_service import PropertyService
@@ -68,6 +68,25 @@ def create_app(settings=None, repository=None, booking=None, write_dependencies=
     @app.get("/internal/cache/stats")
     def cache_stats(actor: Actor = Depends(machine)):
         return cache.stats()
+
+    @app.get("/properties/mine")
+    def mine(actor: Actor = Depends(host_actor)):
+        if actor.role != "host":
+            raise ApiError(403, "FORBIDDEN", "A host identity is required.")
+        if repo.host(actor.sub) is None:
+            raise ApiError(404, "HOST_NOT_FOUND", "Create a host profile first.")
+        rows = repo.properties("p.host_id = %s", (actor.sub,))
+        return {"items": rows, "total": len(rows)}
+
+    @app.get("/properties/saved")
+    def saved(actor: Actor = Depends(host_actor)):
+        if actor.role != "guest":
+            raise ApiError(403, "FORBIDDEN", "A guest identity is required.")
+        if repo.guest(actor.sub) is None:
+            raise ApiError(404, "GUEST_NOT_FOUND", "Create a guest profile first.")
+        rows = repo.properties("p.status = 'active' AND EXISTS (SELECT 1 FROM saved_properties s "
+                               "WHERE s.property_id = p.property_id AND s.guest_id = %s)", (actor.sub,))
+        return {"items": rows, "total": len(rows)}
 
     @app.post("/properties/availability")
     def check(body: Availability, request: Request, actor: Actor | None = Depends(optional_actor)):

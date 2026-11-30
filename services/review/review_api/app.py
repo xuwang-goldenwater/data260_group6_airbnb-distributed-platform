@@ -5,6 +5,8 @@ Endpoints (all need Authorization: Bearer <JWT>):
   POST /reviews/get
   POST /reviews/byProperty
   POST /reviews/respond     host of the property
+  POST /reviews/prompts     guest: completed stays without a review (calls Booking /bookings/byGuest)
+  GET  /reviews/ui          web page: stays to review, write a review, browse + host response (no auth)
   GET  /health              no auth
 Configuration (same variable names as Booking and AI):
   JWT_SECRET, JWT_ALGORITHM (HS256), JWT_ISSUER
@@ -16,6 +18,7 @@ Configuration (same variable names as Booking and AI):
 
 Run (from services/review):
     uvicorn review_api.app:app --port 8004
+    open http://localhost:8004/reviews/ui
 """
 import json
 import logging
@@ -29,12 +32,14 @@ import urllib.request
 
 import jwt
 from fastapi import FastAPI, Header, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from pathlib import Path
 
 from review_core.service import ApiError, DependencyUnavailable, ReviewService
 from review_core.store import MemoryReviewStore, MongoReviewStore
 
 log = logging.getLogger("review")
+UI_PAGE = Path(__file__).with_name("review_ui.html")
 TRACE_RE = re.compile(r"^[A-Za-z0-9._:-]{1,40}$")
 FLUSH_EVERY_S = 30
 
@@ -86,6 +91,20 @@ class BookingClient:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
+            raise DependencyUnavailable(f"booking returned {e.code}") from None
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise DependencyUnavailable(str(e)) from None
+
+
+    def completed_stays(self, authorization):
+        """POST /bookings/byGuest with the caller's own token (completed stays, newest first)."""
+        body = json.dumps({"status": ["completed"], "page": 1, "page_size": 50}).encode()
+        req = urllib.request.Request(f"{self.base}/bookings/byGuest", data=body, method="POST",
+                                     headers={"Authorization": authorization, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return json.loads(resp.read()).get("items", [])
+        except urllib.error.HTTPError as e:
             raise DependencyUnavailable(f"booking returned {e.code}") from None
         except (urllib.error.URLError, TimeoutError) as e:
             raise DependencyUnavailable(str(e)) from None
@@ -187,6 +206,15 @@ def create_app(service=None, background_flush=True):
     async def respond(request: Request, authorization: str | None = Header(None)):
         actor = actor_from(authorization)
         return svc().respond(actor, await body_of(request), request.state.trace_id)
+
+    @app.post("/reviews/prompts")
+    async def prompts(authorization: str | None = Header(None)):
+        actor = actor_from(authorization)
+        return svc().prompts(actor, authorization)
+
+    @app.get("/reviews/ui", response_class=HTMLResponse, include_in_schema=False)
+    def ui():
+        return UI_PAGE.read_text(encoding="utf-8")
 
     @app.get("/health")
     def health():

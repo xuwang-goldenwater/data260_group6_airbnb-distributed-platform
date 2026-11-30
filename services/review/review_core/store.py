@@ -90,6 +90,10 @@ class MongoReviewStore:
     def pending(self):
         return list(self.col.find({"publish_pending": {"$exists": True, "$ne": []}}, {"_id": 0}))
 
+    def reviewed(self, reservation_ids):
+        ids = list(reservation_ids)
+        return {d["reservation_id"] for d in self.col.find({"reservation_id": {"$in": ids}}, {"reservation_id": 1})}
+
 
 class MemoryReviewStore:
     def __init__(self):
@@ -142,3 +146,7 @@ class MemoryReviewStore:
 
     def pending(self):
         return [dict(d) for d in self.docs.values() if d.get("publish_pending")]
+
+    def reviewed(self, reservation_ids):
+        ids = set(reservation_ids)
+        return {d["reservation_id"] for d in self.docs.values() if d["reservation_id"] in ids}

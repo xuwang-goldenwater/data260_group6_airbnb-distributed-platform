@@ -157,6 +157,27 @@ Validation: review exists (`404`), JWT subject is the review's `host_id` (`403 N
 
 Response `200`: the updated review object with `response_text` and `response_datetime` set.
 
+## POST `/reviews/prompts`
+
+**[impl]** Review prompts for the guest module (assignment 5.1). Returns the calling guest's completed stays that have no review yet. The service forwards the caller's own token to Booking `POST /bookings/byGuest` (status `completed`), so Booking applies its own access rules, then removes reservations that already have a review.
+
+Request: `{}`. Caller must be a guest (`403 GUEST_ONLY`). Booking unreachable → `503 DEPENDENCY_UNAVAILABLE`.
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {"reservation_id": "res-01JBOOK001", "property_id": "property-2001", "check_in": "2026-11-20", "check_out": "2026-11-22"}
+  ],
+  "total": 1
+}
+```
+
+## Web page `GET /reviews/ui`
+
+**[impl]** Guest and host review journey, served by the Review service (same origin, no CORS). Paste a guest or host JWT. A guest sees stays to review, writes a review (rating 1–5, 10–2000 characters; one `Idempotency-Key` per form content, reused on retry), and browses a property's reviews with summary, tag counts, sort, minimum rating and tag filters. A host sees a response box under each unanswered review of their own property. Errors show the shared error code and `trace_id`.
+
 ## Status codes
 
 | Code | When |

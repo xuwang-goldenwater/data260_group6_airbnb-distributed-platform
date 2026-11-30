@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews · DATA260 Group 6</title>
+<style>
+  :root { --ink:#14213D; --muted:#4A5568; --line:#D5D8DE; --bg:#F6F5F1; --card:#fff; --accent:#2F6FDB; --warn:#B4541A; --ok:#1F7A4D; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:20px; margin:0 16px 0 0; }
+  main { max-width:1200px; margin:0 auto; padding:20px 16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:20px; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:20px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 3px; }
+  input, select, textarea { width:100%; font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  textarea { min-height:96px; resize:vertical; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:120px; }
+  .row > button { flex:0 0 auto; }
+  .muted { color:var(--muted); font-size:13px; }
+  .stars button { background:none; border:none; color:#C9A227; font-size:26px; padding:0 2px; }
+  .stars button.off { color:#D5D8DE; }
+  .msg { margin-top:10px; padding:8px 10px; border-radius:6px; font-size:14px; display:none; }
+  .msg.err { display:block; background:#FCEDE6; color:var(--warn); }
+  .msg.ok { display:block; background:#E6F4EC; color:var(--ok); }
+  .review { border-top:1px solid var(--line); padding:12px 0; }
+  .review:first-child { border-top:none; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; background:#EEF2FA; color:var(--accent); margin:2px 4px 0 0; }
+  .tag.neg { background:#FCEDE6; color:var(--warn); }
+  .reply { margin-top:8px; padding:8px 10px; background:var(--bg); border-left:3px solid var(--accent); border-radius:4px; }
+  .summary { display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; margin-bottom:6px; }
+  .big { font-size:28px; font-weight:700; }
+  .stay { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+  .stay:first-child { border-top:none; }
+  code { font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reviews</h1>
+  <div style="flex:1; min-width:260px;">
+    <input id="token" placeholder="Paste a JWT (guest or host), e.g. from make booking-token" autocomplete="off">
+  </div>
+  <span id="who" class="muted">not signed in</span>
+</header>
+
+<main>
+  <div>
+    <section id="promptsBox">
+      <h2>Stays to review</h2>
+      <p class="muted">Completed stays without a review (guest token).</p>
+      <button class="secondary" id="loadPrompts">Load my stays</button>
+      <div id="prompts" style="margin-top:8px;"></div>
+      <div id="promptsMsg" class="msg"></div>
+    </section>
+
+    <section id="writeBox">
+      <h2>Write a review</h2>
+      <label for="resId">Reservation</label>
+      <input id="resId" placeholder="res-...">
+      <label>Rating</label>
+      <div class="stars" id="stars"></div>
+      <label for="text">Your review <span class="muted" id="count">0 / 2000 (min 10)</span></label>
+      <textarea id="text" maxlength="2000" placeholder="What was the stay like?"></textarea>
+      <div style="margin-top:10px;"><button id="submit">Submit review</button></div>
+      <div id="createMsg" class="msg"></div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Reviews for a property</h2>
+      <div class="row">
+        <div><label for="pid">Property</label><input id="pid" placeholder="property-2001"></div>
+        <div><label for="sort">Sort</label>
+          <select id="sort"><option value="newest">Newest</option><option value="highest">Highest rating</option><option value="lowest">Lowest rating</option></select></div>
+        <div><label for="minRating">Min rating</label>
+          <select id="minRating"><option value="">Any</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="tagFilter">Tag</label><select id="tagFilter"><option value="">Any</option></select></div>
+        <button id="load">Show</button>
+      </div>
+      <div id="listMsg" class="msg"></div>
+      <div id="summary" style="margin-top:14px;"></div>
+      <div id="list"></div>
+      <div class="row" id="pager" style="margin-top:10px; display:none;">
+        <button class="secondary" id="prev">Previous</button>
+        <span class="muted" id="pageInfo" style="flex:1; text-align:center;"></span>
+        <button class="secondary" id="next">Next</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NEG = new Set(["cancellation", "cleanliness", "host_unresponsive", "missing_amenity", "noise", "price_mismatch"]);
+let rating = 0, page = 1, total = 0, pendingKey = null, pendingBody = "";
+const PAGE_SIZE = 10;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
+function claims() {
+  const t = $("token").value.trim();
+  try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return null; }
+}
+function role(c) { return c ? (c.role || (String(c.sub).startsWith("host-") ? "host" : "guest")) : null; }
+function showWho() {
+  const c = claims();
+  $("who").textContent = c ? `${c.sub} · ${role(c)}` : ($("token").value.trim() ? "token not readable" : "not signed in");
+}
+function note(id, text, ok) { const m = $(id); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; }
+function clear(id) { $(id).className = "msg"; $(id).textContent = ""; }
+
+async function call(path, body, extraHeaders = {}) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + $("token").value.trim(), ...extraHeaders },
+    body: JSON.stringify(body || {})
+  });
+  const trace = res.headers.get("X-Trace-Id") || "";
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const e = (data && data.error) || {};
+    throw new Error(`${res.status} ${e.code || ""}: ${e.message || "request failed"}  (trace ${e.trace_id || trace})`);
+  }
+  return { status: res.status, data, trace };
+}
+function newKey() { return (crypto.randomUUID ? crypto.randomUUID() : "k-" + Date.now() + "-" + Math.random().toString(16).slice(2)); }
+
+// ---- stars
+function drawStars() {
+  $("stars").innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" data-n="${n}" class="${n <= rating ? "" : "off"}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("") +
+    `<span class="muted" style="margin-left:8px;">${rating ? rating + " / 5" : "choose 1–5"}</span>`;
+}
+$("stars").addEventListener("click", e => { const n = +e.target.dataset.n; if (n) { rating = n; drawStars(); } });
+drawStars();
+$("text").addEventListener("input", () => { $("count").textContent = `${$("text").value.trim().length} / 2000 (min 10)`; });
+
+// ---- create (one Idempotency-Key per distinct form content, reused on retry)
+$("submit").addEventListener("click", async () => {
+  clear("createMsg");
+  const body = { reservation_id: $("resId").value.trim(), rating, review_text: $("text").value };
+  if (!body.reservation_id) return note("createMsg", "Enter a reservation id.");
+  if (!rating) return note("createMsg", "Choose a rating.");
+  const t = body.review_text.trim().length;
+  if (t < 10 || t > 2000) return note("createMsg", "The review must be 10–2000 characters.");
+  const sig = JSON.stringify(body);
+  if (sig !== pendingBody) { pendingKey = newKey(); pendingBody = sig; }
+  $("submit").disabled = true;
+  try {
+    const r = await call("/reviews/create", body, { "Idempotency-Key": pendingKey });
+    const d = r.data;
+    note("createMsg", `${r.status === 201 ? "Review saved" : "Already saved (same request replayed)"}: ${d.review_id} for ${d.property_id}` +
+      (d.tags && d.tags.length ? ` · tags: ${d.tags.join(", ")}` : "") + ` (trace ${r.trace})`, true);
+    pendingKey = null; pendingBody = "";
+    $("pid").value = d.property_id; page = 1; loadList();
+    loadPrompts(true);
+  } catch (e) { note("createMsg", e.message); }
+  finally { $("submit").disabled = false; }
+});
+
+// ---- prompts
+async function loadPrompts(quiet) {
+  clear("promptsMsg");
+  const c = claims();
+  if (role(c) !== "guest") { if (!quiet) note("promptsMsg", "Use a guest token to see your stays."); return; }
+  try {
+    const r = await call("/reviews/prompts", {});
+    const items = r.data.items;
+    $("prompts").innerHTML = items.length ? items.map(s =>
+      `<div class="stay"><div><b>${esc(s.property_id)}</b><div class="muted">${esc(s.check_in)} → ${esc(s.check_out)} · <code>${esc(s.reservation_id)}</code></div></div>
+       <button class="secondary" data-res="${esc(s.reservation_id)}">Review</button></div>`).join("")
+      : `<p class="muted">Nothing to review right now.</p>`;
+  } catch (e) { if (!quiet) note("promptsMsg", e.message); }
+}
+$("loadPrompts").addEventListener("click", () => loadPrompts(false));
+$("prompts").addEventListener("click", e => {
+  const id = e.target.dataset.res; if (!id) return;
+  $("resId").value = id; rating = 0; drawStars(); $("text").value = ""; $("text").dispatchEvent(new Event("input")); $("text").focus();
+});
+
+// ---- list + respond
+async function loadList() {
+  clear("listMsg");
+  const pid = $("pid").value.trim();
+  if (!pid) return note("listMsg", "Enter a property id.");
+  const body = { property_id: pid, sort: $("sort").value, page, page_size: PAGE_SIZE };
+  if ($("minRating").value) body.min_rating = +$("minRating").value;
+  if ($("tagFilter").value) body.tag = $("tagFilter").value;
+  try {
+    const d = (await call("/reviews/byProperty", body)).data;
+    total = d.total;
+    const s = d.summary || {};
+    const tags = Object.entries(s.tag_counts || {});
+    const keep = $("tagFilter").value;
+    $("tagFilter").innerHTML = `<option value="">Any</option>` + tags.map(([t]) => `<option ${t === keep ? "selected" : ""}>${esc(t)}</option>`).join("");
+    $("summary").innerHTML = `<div class="summary"><span class="big">${s.average_rating ?? "–"}</span>
+      <span class="muted">average from ${s.review_count || 0} review${s.review_count === 1 ? "" : "s"}</span></div>
+      <div>${tags.map(([t, n]) => `<span class="tag ${NEG.has(t) ? "neg" : ""}">${esc(t)} · ${n}</span>`).join("")}</div>`;
+    const c = claims(), me = c && c.sub;
+    $("list").innerHTML = d.items.length ? d.items.map(r => `
+      <div class="review">
+        <div><b>${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</b> <span class="muted">${esc(r.guest_id)} · ${esc((r.created_datetime || "").slice(0, 10))}</span></div>
+        <div>${esc(r.review_text)}</div>
+        <div>${(r.tags || []).map(t => `<span class="tag ${NEG.has(t) ? "neg" : ""}">${esc(t)}</span>`).join("")}</div>
+        ${r.response_text ? `<div class="reply"><b>Host response</b> <span class="muted">${esc((r.response_datetime || "").slice(0, 10))}</span><div>${esc(r.response_text)}</div></div>`
+          : (role(c) === "host" && me === r.host_id ? `
+          <div class="reply"><textarea data-for="${esc(r.review_id)}" maxlength="1000" placeholder="Respond as the host (1–1000 characters)"></textarea>
+            <div style="margin-top:6px;"><button data-respond="${esc(r.review_id)}">Post response</button></div>
+            <div class="msg" id="m-${esc(r.review_id)}"></div></div>` : "")}
+      </div>`).join("") : `<p class="muted">No reviews match.</p>`;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    $("pager").style.display = total > PAGE_SIZE ? "flex" : "none";
+    $("pageInfo").textContent = `page ${page} of ${pages}`;
+    $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+  } catch (e) { note("listMsg", e.message); }
+}
+$("load").addEventListener("click", () => { page = 1; loadList(); });
+["sort", "minRating", "tagFilter"].forEach(id => $(id).addEventListener("change", () => { if ($("pid").value.trim()) { page = 1; loadList(); } }));
+$("prev").addEventListener("click", () => { page--; loadList(); });
+$("next").addEventListener("click", () => { page++; loadList(); });
+$("list").addEventListener("click", async e => {
+  const id = e.target.dataset.respond; if (!id) return;
+  const text = document.querySelector(`textarea[data-for="${CSS.escape(id)}"]`).value;
+  if (!text.trim()) return note("m-" + id, "Write a response first.");
+  e.target.disabled = true;
+  try { await call("/reviews/respond", { review_id: id, response_text: text }); loadList(); }
+  catch (err) { note("m-" + id, err.message); e.target.disabled = false; }
+});
+
+$("token").addEventListener("input", () => {
+  showWho();
+  const host = role(claims()) === "host";
+  $("promptsBox").style.display = host ? "none" : "";
+  $("writeBox").style.display = host ? "none" : "";
+});
+const qp = new URLSearchParams(location.search);
+if (qp.get("property_id")) { $("pid").value = qp.get("property_id"); }
+showWho();
+</script>
+</body>
+</html>

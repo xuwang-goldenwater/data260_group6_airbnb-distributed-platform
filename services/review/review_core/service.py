@@ -137,6 +137,26 @@ class ReviewService:
         return {"property_id": pid, "summary": self.store.summary(pid),
                 "items": [self._public(d) for d in items], "page": page, "page_size": size, "total": total}
 
+    # ---------------------------------------------------------------- prompts
+    def prompts(self, actor, authorization):
+        """Completed stays of the calling guest that have no review yet (assignment 5.1 review prompts).
+        Reads the guest's own reservations from Booking with the caller's token, so Booking
+        applies its own access rules."""
+        if actor.get("role") != "guest":
+            raise ApiError(403, "GUEST_ONLY", "Only guests have stays to review.")
+        try:
+            stays = self.bookings.completed_stays(authorization)
+        except DependencyUnavailable:
+            raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Booking service is unavailable.", retryable=True,
+                           details={"dependency": "booking"}) from None
+        today = self.today()
+        done = [s for s in stays if s.get("status") == "completed"
+                and date.fromisoformat(s["check_out"]) <= today]
+        reviewed = self.store.reviewed(s["reservation_id"] for s in done)
+        items = [{k: s.get(k) for k in ("reservation_id", "property_id", "check_in", "check_out")}
+                 for s in done if s["reservation_id"] not in reviewed]
+        return {"items": items, "total": len(items)}
+
     # ---------------------------------------------------------------- respond
     def respond(self, actor, body, trace_id):
         review_id, text = body.get("review_id"), body.get("response_text")

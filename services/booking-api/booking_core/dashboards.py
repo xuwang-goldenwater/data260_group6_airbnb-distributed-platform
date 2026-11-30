@@ -28,6 +28,7 @@ def guest_dashboard(svc: BookingService, actor: Actor, body: Any) -> dict[str, A
         spent = dash_dao.guest_spent(conn, actor.sub, since)
         upcoming = dash_dao.guest_upcoming(conn, actor.sub, today())
     saved, saved_src = svc.users.saved_properties_count(actor.sub)
+    ai = svc.ai.guest_summary(actor.sub, days)        # None when the AI service is unset or unreachable
     return {
         "guest_id": actor.sub,
         "window_days": days,
@@ -37,7 +38,9 @@ def guest_dashboard(svc: BookingService, actor: Actor, body: Any) -> dict[str, A
                       "check_in": u["check_in"].isoformat(), "status": u["status"]} for u in upcoming],
         "saved_properties_count": saved,
         "total_spent": round(spent, 2),
-        "sources": {"saved_properties_count": saved_src},
+        "average_match_score": ai["average_match_score"] if ai else None,
+        "recommendation_approvals": ai["recommendation_approvals"] if ai else None,
+        "sources": {"saved_properties_count": saved_src, "ai_summary": "ai-service" if ai else "unavailable"},
     }
 
 

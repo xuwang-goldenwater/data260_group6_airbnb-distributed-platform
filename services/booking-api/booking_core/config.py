@@ -69,6 +69,7 @@ class Settings:
     property_service_url: str
     user_service_url: str
     analytics_service_url: str
+    ai_service_url: str
     http_timeout_s: float
     seed_dir: Path
     envelope_schema_path: Path
@@ -107,6 +108,7 @@ class Settings:
             property_service_url=_str("PROPERTY_SERVICE_URL").rstrip("/"),
             user_service_url=_str("USER_SERVICE_URL").rstrip("/"),
             analytics_service_url=_str("ANALYTICS_SERVICE_URL").rstrip("/"),
+            ai_service_url=_str("AI_SERVICE_URL").rstrip("/"),
             http_timeout_s=_float("HTTP_TIMEOUT_S", 2.0),
             seed_dir=Path(_str("SEED_DIR") or REPO_ROOT / "data/seed/generated"),
             envelope_schema_path=Path(_str("ENVELOPE_SCHEMA") or REPO_ROOT / "shared/envelope.schema.json"),

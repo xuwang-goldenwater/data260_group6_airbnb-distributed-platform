@@ -8,7 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Callable
 
 from . import cancellation_policy, events, ids, outbox, validation
-from .clients import AnalyticsClient, PropertyClient, UserClient
+from .clients import AIClient, AnalyticsClient, PropertyClient, UserClient
 from .config import Settings
 from .dao import availability as avail_dao
 from .dao import history as history_dao
@@ -36,9 +36,10 @@ class Result:
 
 class BookingService:
     def __init__(self, settings: Settings, db: Database, producer: EventProducer, properties: PropertyClient,
-                 users: UserClient, analytics: AnalyticsClient):
+                 users: UserClient, analytics: AnalyticsClient, ai: AIClient | None = None):
         self.settings, self.db, self.producer = settings, db, producer
         self.properties, self.users, self.analytics = properties, users, analytics
+        self.ai = ai if ai is not None else AIClient(settings)
 
     # ---------------------------------------------------------------- idempotency (REST)
     @staticmethod

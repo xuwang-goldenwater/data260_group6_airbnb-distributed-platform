@@ -39,6 +39,11 @@ class FakeBooking:
             raise DependencyUnavailable("booking down")
         return self.reservations.get(rid)
 
+    def completed_stays(self, authorization):
+        if self.down:
+            raise DependencyUnavailable("booking down")
+        return [r for r in self.reservations.values() if r["status"] == "completed"]
+
 
 class FakeKafka:
     def __init__(self):
@@ -184,3 +189,33 @@ def test_http_api(env, monkeypatch):
     assert client.post("/reviews/get", json={"review_id": "x"}).status_code == 401
     assert client.post("/reviews/get", json=[1], headers=auth("guest-1", "guest")).status_code == 400
     assert client.get("/health").json()["status"] == "ok"
+
+
+# ---------------------------------------------------------------- review prompts and web page
+def test_prompts_list_unreviewed_completed_stays(env):
+    svc, _, booking, _ = env
+    booking.reservations["res-3"] = dict(reservation_id="res-3", property_id="property-2", guest_id="guest-1",
+                                         host_id="host-2", status="completed", check_in="2026-12-20",
+                                         check_out="2026-12-22")             # completed status but in the future
+    assert [s["reservation_id"] for s in svc.prompts(GUEST, "Bearer x")["items"]] == ["res-1"]
+    svc.create(GUEST, BODY, "k-prompt", "tr")
+    assert svc.prompts(GUEST, "Bearer x") == {"items": [], "total": 0}        # reviewed stays drop out
+    assert code(svc.prompts, HOST, "Bearer x") == (403, "GUEST_ONLY")
+    booking.down = True
+    assert code(svc.prompts, GUEST, "Bearer x") == (503, "DEPENDENCY_UNAVAILABLE")
+
+
+def test_http_prompts_and_ui(env, monkeypatch):
+    pytest.importorskip("fastapi")
+    jwt = pytest.importorskip("jwt")
+    from fastapi.testclient import TestClient
+    from review_api.app import create_app
+    secret = "test-secret-at-least-32-bytes-long!!"
+    monkeypatch.setenv("JWT_SECRET", secret)
+    client = TestClient(create_app(env[0], background_flush=False))
+    token = jwt.encode({"sub": "guest-1", "role": "guest", "exp": int(time.time()) + 600}, secret, algorithm="HS256")
+    r = client.post("/reviews/prompts", json={}, headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 200 and r.json()["items"][0]["reservation_id"] == "res-1"
+    assert client.post("/reviews/prompts", json={}).status_code == 401
+    page = client.get("/reviews/ui")
+    assert page.status_code == 200 and "/reviews/create" in page.text and "Idempotency-Key" in page.text

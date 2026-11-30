@@ -45,13 +45,14 @@ Every event uses the shared envelope ([shared/envelope.schema.json](shared/envel
 | `services/ai` | AI API, Chair, agent workers, debate panel and AI dashboard (D, E) |
 | `services/agents` | Parser, semantic cache, Matching, Risk, Fairness, Reflection, Chair rule (E) |
 | `services/review` | Review service (E) |
+| `services/pipeline_perf` | Slide 5 four-configuration benchmark (E) |
 | `shared/` | event envelope schema and shared Kafka consumer (retry, DLQ) |
 | `db/mysql`, `db/mongo` | MySQL schema (01–05) and Mongo collections/indexes |
 | `data/seed` | reproducible synthetic seed (random seed 260) |
 | `benchmarks/` | 50 benchmark requests, human labels, runs and evaluation results |
 | `reports/` | measured performance evidence |
 | `docs/` | API document ([api_design.md](docs/api_design.md)), per-service contracts in `docs/api/`, [entities.md](docs/entities.md) |
-| `frontend/` | Booking console |
+| `frontend/` | Booking console (`frontend/booking`), User/Property client (`frontend/user-property`) |
 
 ## Run locally
 
@@ -76,6 +77,7 @@ python3 scripts/import_user_property_seed.py --verify-only  # users/properties (
 | Booking API (B) | `make booking-api` | :8002/docs, UI at :8002/ui |
 | Booking worker (B) | `make booking-worker` (start 2 with different `WORKER_ID`) | |
 | Review (E) | `cd services/review && uvicorn review_api.app:app --port 8004` | :8004/reviews/ui, :8004/docs |
+| User/Property client (A) | `services/user/.venv/bin/python frontend/user-property/server.py` (needs User 8001 and Property 8003) | :8007 |
 | Platform (C) | `make platform-api` and `make platform-worker` | :8006/platform |
 | AI (D) | `PYTHONPATH=services/ai uvicorn ai_api.app:app --port 8005`, plus `python -m ai_workers.chair_worker` and `python -m ai_workers.agent_worker <parser\|matching\|risk\|fairness>` | :8005/ai/panel, :8005/ai/dashboard |
 
@@ -129,4 +131,15 @@ Summary: [reports/performance.md](reports/performance.md)
 - AI (D): debate latency, agent timeout, invalid output, three concurrent debates → `reports/perf/ai/`
 - AI live reflection (`AGENT_REFLECT=on`): 50/50 live rankings equal the committed benchmark run, p50 5.29 s, p95 5.55 s and three concurrent debates matched the offline benchmark → `reports/perf/ai/all-requests_reflect.json`, `three-debates_reflect.json`
 - Property search, JMeter (A): index on vs off, 1–50 threads, about 36–38 req/s either way, cache off → `reports/perf/property/`
-- Four-configuration run (100 threads, 10,000+ rows, B / B+S / B+S+K / B+S+K+Other): **pending**
+- Property search cache (A): 100 threads, cache off 36.7 req/s → on 100.7 req/s, p95 3.0 s → 1.1 s, 0 errors → `reports/perf/property/jmeter_cache_*`
+- AI timing breakdown (D): first agent update p50 14 ms, challenge 23 ms, verdict 25 ms, verdict on screen 525 ms (0.5 s stream poll) → `reports/perf/ai/timings.json`
+- **Four-configuration comparison (slide 5)**: one workflow (guest free text → parse → property search on the 25,370-row fixture → result stored), 100 threads × 2 loops = 200 requests per configuration, cold caches, all runs COMPLETE with 0 failures → `reports/perf/pipeline/` (harness: [services/pipeline_perf](services/pipeline_perf/README.md))
+
+| Configuration | Completed req/s | Model calls | Parse cache hit rate | API reply p50 |
+|---|---|---|---|---|
+| B: model on every request | 0.169 | 200 | – | 433 s |
+| B+S: + semantic cache | 0.193 | 130 | 35% | 262 s |
+| B+S+K: + Kafka worker group | 0.459 | 55 | 73% | 0.14 s |
+| B+S+K+Other: + Redis search cache | 0.477 | 53 | 74% | 0.12 s |
+
+The local model is the bottleneck (about 3.4 s per parse). Kafka gives the largest gain because the worker processes requests in order, so earlier parses are cached before their paraphrases arrive; the Redis search cache adds little once parsing dominates.

@@ -183,3 +183,10 @@ The presence of these read APIs is not completion of the whole User/Property spe
 
 The common Role A code lives in `services/user/listings_core`; both app entrypoints
 use it via PYTHONPATH. No teammate-owned service files or root Makefile are changed.
+
+## User / Property web client
+
+A bundled React client exposes Guest/Host profile forms and Property journeys.
+Start with `services/user/.venv/bin/python frontend/user-property/server.py` and
+open http://127.0.0.1:8007. See
+[`frontend/user-property/README.md`](../../frontend/user-property/README.md).

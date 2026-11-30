@@ -36,3 +36,10 @@ Guest detail reads queue `property.viewed` through the existing outbox. See
 - [100-thread search cache OFF/ON experiment](SEARCH_CACHE_PERFORMANCE.md): same
   isolated 25,370-row fixture and visible index, with raw cache outcomes and result
   equality checks. This is separate from semantic-cache/Kafka system comparisons.
+
+## User / Property web client
+
+Run the bundled React client on port 8007 after restarting User and Property:
+`services/user/.venv/bin/python frontend/user-property/server.py`.
+See [`frontend/user-property/README.md`](../../frontend/user-property/README.md)
+for account connection, search/save, listing management, profile and booking flows.

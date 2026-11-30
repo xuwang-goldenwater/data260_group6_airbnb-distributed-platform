@@ -18,6 +18,7 @@ WebSocket, so the stream also accepts `?token=<JWT>`.
 from __future__ import annotations
 
 import asyncio
+import os
 import json
 from pathlib import Path
 from typing import Any, Literal
@@ -385,4 +386,5 @@ def _plan(debate, result) -> list[dict[str, Any]]:
                      ("adjudicate", "chair"), ("explain", "explanation"), ("human_approval", "guest"))]
 
 
-app = create_app()
+# AI_STREAM_POLL_S: how often the WebSocket checks MongoDB for new events (the main part of its delivery latency)
+app = create_app(poll_s=float(os.environ.get("AI_STREAM_POLL_S", "0.5")))

@@ -2,7 +2,7 @@
 # Needs Kafka + MongoDB: docker compose -f ../../infra/docker-compose.yml up -d kafka mongodb
 PY ?= python3
 
-.PHONY: test three-debates agent-timeout invalid-output latency demos token all-requests three-debates-reflect all-requests-reflect
+.PHONY: timings test three-debates agent-timeout invalid-output latency demos token all-requests three-debates-reflect all-requests-reflect
 
 test:
 	PYTHONPATH=. $(PY) -m pytest tests -q
@@ -27,6 +27,9 @@ three-debates-reflect:  ## same as three-debates with AGENT_REFLECT=on (compared
 
 all-requests-reflect:   ## all 50 requests with AGENT_REFLECT=on vs traces_full_debate_reflect.jsonl
 	$(PY) scripts/run_demo.py all-requests --launch --reflect
+
+timings:                ## section 9: first agent update, challenge, verdict, WebSocket delivery (50 requests)
+	$(PY) scripts/run_demo.py timings --launch -n 50
 
 demos: three-debates agent-timeout invalid-output latency
 

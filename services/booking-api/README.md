@@ -75,11 +75,22 @@ The UI: open `http://localhost:8002/ui`. Set `BOOKING_DEV_TOKEN_ENDPOINT=true` i
 `host-501` in another to watch a request go requested → pending_host → confirmed live. As `host-501`, "Manage
 availability" blocks and releases nights; the guest tab's calendar marks them taken/free as soon as the push arrives.
 
-## Fallbacks for teammates' services that aren't deployed yet
+## Integrations with other services
 
-| Missing piece | Fallback | Switch |
-|---|---|---|
-| Property service (A) | `data/seed/generated/properties.json` | `PROPERTY_SOURCE=http` + `PROPERTY_SERVICE_URL` |
-| User service / JWT issuer (A) | seed `guests.json`; `scripts/dev_token.py` | `USER_SERVICE_URL`; same `JWT_SECRET` as the issuer |
-| Shared consumer helper (C, task 3.5) | `booking_worker/consumer_utils.py` (`decode`, `run_with_retry`, `send_to_dlq`) | replace the import in `worker.py` |
-| Analytics views/saves (C) | `null` in the host dashboard | `ANALYTICS_SERVICE_URL` (expects `GET /analytics/host/{host_id}`) |
+Each integration is optional: with the URL empty or the service unreachable, Booking falls back as shown, so
+it runs on its own for tests and demos. Use the same `JWT_SECRET` (and `JWT_ISSUER`, if set) on every service.
+
+| Service | Booking calls | Default (URL empty) | To use the real service |
+|---|---|---|---|
+| Property (A), `services/property`, port 8003 | `POST /properties/get` | `data/seed/generated/properties.json` | `PROPERTY_SOURCE=http`, `PROPERTY_SERVICE_URL=http://127.0.0.1:8003` |
+| User (A), `services/user`, port 8001 | `POST /guests/get` (saved-properties count) | seed `guests.json` | `USER_SERVICE_URL=http://127.0.0.1:8001` |
+| Analytics (C), `services/platform`, port 8006 | `GET /analytics/host/{host_id}` (views/saves) | `null` in the host dashboard | `ANALYTICS_SERVICE_URL=http://127.0.0.1:8006` |
+
+Host property lists always come from the fixed 200-property seed pool.
+
+The retry policy (200 ms / 1 s / 5 s) comes from the shared consumer helper `shared/consumer.py` (C, task 3.5);
+`booking_worker/consumer_utils.py` keeps the Booking-specific decode, payload validation and DLQ envelope.
+
+Other services call Booking's internal endpoints with a service JWT: `/internal/availability/check` (Property
+search), `/internal/properties/{property_id}/active-reservations` (Property archive guard) and
+`/internal/reservations/{reservation_id}` (Review). See [`docs/api/booking.md`](../../docs/api/booking.md).

@@ -7,19 +7,15 @@ from __future__ import annotations
 
 import json
 import logging
-import time
 from dataclasses import dataclass
-from typing import Any, Callable, TypeVar
+from typing import Any
 
 from booking_core import envelope as env
 from booking_core.events import T_DLQ
 from booking_core.kafka_producer import EventProducer
-from shared.consumer import run_with_retry, RetryExhausted
+from shared.consumer import BACKOFF_S, RetryExhausted, run_with_retry  # noqa: F401 (re-exported)
 
 log = logging.getLogger("booking.consumer")
-T = TypeVar("T")
-
-BACKOFF_S: tuple[float, ...] = (0.2, 1.0, 5.0)   # 3 in-place retries: 200 ms, 1 s, 5 s
 
 
 @dataclass(frozen=True)

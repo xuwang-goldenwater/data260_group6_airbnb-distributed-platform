@@ -8,6 +8,7 @@ GET  /ai/results/{id}              the ai.results payload; 404 until the Chair p
 GET  /ai/tasks/{id}/events         every stored event for the trace
 WS   /ai/tasks/{id}/stream         live debate events (replay first, then new ones)
 POST /ai/results/{id}/approve|edit|reject   one human decision -> ai.approvals
+GET  /ai/guests/{guest_id}/summary one guest's recommendation count, average match score and decisions
 GET  /ai/panel                     live debate panel (HTML)
 GET  /ai/health                    liveness + MongoDB check
 
@@ -23,12 +24,12 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, Header, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Header, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from ai_core import ai_dashboard
+from ai_core import ai_dashboard, guest_summary
 from ai_core import envelope as env
 from ai_core.auth import AuthError, Principal, bearer, verify
 from ai_core.config import EXPECTED_AGENTS, T_APPROVALS, T_REQUESTS, Settings, settings
@@ -167,6 +168,20 @@ def create_app(store: Store | None = None, publisher=None, settings_obj: Setting
     def task_events(task_id: str, authorization: str | None = Header(default=None)):
         owned_task(task_id, who(authorization))
         return {"trace_id": task_id, "events": get_store().events(task_id)}
+
+    @app.get("/ai/guests/{guest_id}/summary")
+    def guest_ai_summary(guest_id: str, days: int = Query(default=30, ge=1, le=365),
+                         authorization: str | None = Header(default=None)):
+        """Read-only per-guest summary for the Booking guest dashboard (section 8). The guest themself,
+        or a service/admin caller (Booking uses a service token)."""
+        p = who(authorization)
+        if not p.can_see(guest_id):
+            raise APIError(403, "FORBIDDEN", "a guest can only read their own AI summary")
+        try:
+            records = get_store().guest_records(guest_id, guest_summary.since_iso(days))
+        except Exception as exc:      # MongoDB down
+            raise APIError(503, "DEPENDENCY_UNAVAILABLE", f"MongoDB: {exc}", retryable=True) from exc
+        return guest_summary.summarize(guest_id, days, records)
 
     # ------------------------------------------------------------------ human decision (task 4.9)
     def decide(task_id: str, kind: str, body: Decision, authorization: str | None, idem: str | None):

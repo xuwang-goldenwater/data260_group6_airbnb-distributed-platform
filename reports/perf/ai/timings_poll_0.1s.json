@@ -1,0 +1,1382 @@
+{
+  "scenario": "timings",
+  "config": "full_debate",
+  "round_timeout_s": 10.0,
+  "agent_reflect": false,
+  "generated_at": "2026-11-30T06:04:35Z",
+  "wall_clock_s": 6.999,
+  "latency_s": {
+    "n": 50,
+    "p50": 0.125,
+    "p95": 0.134,
+    "max": 0.136,
+    "mean": 0.126
+  },
+  "checks": [
+    {
+      "check": "every request produced a result",
+      "passed": true
+    },
+    {
+      "check": "one result per trace_id (no mixing)",
+      "passed": true
+    },
+    {
+      "check": "every request reached a verdict",
+      "passed": true
+    },
+    {
+      "check": "the WebSocket delivered ai.results for every request",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "request_id": "R01",
+      "task_id": "tr-d3573a07ba90460ca26c",
+      "status": "awaiting_approval",
+      "recommendation": "property-2005",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.027,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.097
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.011,
+        "explained": 0.012,
+        "done": 0.012
+      }
+    },
+    {
+      "request_id": "R02",
+      "task_id": "tr-d67580d7843e4940af7b",
+      "status": "awaiting_approval",
+      "recommendation": "property-2118",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.026,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.11,
+        0.11,
+        0.109,
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.01,
+        "explained": 0.01,
+        "done": 0.01
+      }
+    },
+    {
+      "request_id": "R03",
+      "task_id": "tr-94ec4e518c6a47c1a7b6",
+      "status": "awaiting_approval",
+      "recommendation": "property-2167",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.01,
+      "parsed_s": 0.01,
+      "first_agent_update_s": 0.011,
+      "challenge_s": null,
+      "verdict_s": 0.018,
+      "end_to_end_s": 0.123,
+      "ws_delivery_s": [
+        0.105
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.005,
+        "explained": 0.006,
+        "done": 0.006
+      }
+    },
+    {
+      "request_id": "R04",
+      "task_id": "tr-7549638873f74215802f",
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.016,
+      "challenge_s": null,
+      "verdict_s": 0.03,
+      "end_to_end_s": 0.128,
+      "ws_delivery_s": [
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.012,
+        "explained": 0.013,
+        "done": 0.013
+      }
+    },
+    {
+      "request_id": "R05",
+      "task_id": "tr-ce278278202f474ca4fe",
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.016,
+      "challenge_s": 0.026,
+      "verdict_s": 0.04,
+      "end_to_end_s": 0.128,
+      "ws_delivery_s": [
+        0.102,
+        0.097,
+        0.097,
+        0.096,
+        0.088
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.009,
+        "round2_closed": 0.021,
+        "explained": 0.022,
+        "done": 0.022
+      }
+    },
+    {
+      "request_id": "R06",
+      "task_id": "tr-e4659f423a18462aa60e",
+      "status": "awaiting_approval",
+      "recommendation": "property-2078",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.025,
+      "end_to_end_s": 0.134,
+      "ws_delivery_s": [
+        0.11
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R07",
+      "task_id": "tr-d567642802da40ce8930",
+      "status": "awaiting_approval",
+      "recommendation": "property-2155",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.015,
+      "challenge_s": 0.023,
+      "verdict_s": 0.035,
+      "end_to_end_s": 0.123,
+      "ws_delivery_s": [
+        0.108,
+        0.108,
+        0.108,
+        0.1,
+        0.097,
+        0.096,
+        0.096,
+        0.088
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "round2_closed": 0.017,
+        "explained": 0.018,
+        "done": 0.018
+      }
+    },
+    {
+      "request_id": "R08",
+      "task_id": "tr-b07d3e76670b4ecab22e",
+      "status": "awaiting_approval",
+      "recommendation": "property-2036",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.121,
+      "ws_delivery_s": [
+        0.097
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R09",
+      "task_id": "tr-a242cf5268f1489c804b",
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.009,
+      "parsed_s": 0.008,
+      "first_agent_update_s": 0.01,
+      "challenge_s": null,
+      "verdict_s": 0.016,
+      "end_to_end_s": 0.121,
+      "ws_delivery_s": [
+        0.105
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.004,
+        "explained": 0.005,
+        "done": 0.005
+      }
+    },
+    {
+      "request_id": "R10",
+      "task_id": "tr-08c65d191f7b450fba83",
+      "status": "awaiting_approval",
+      "recommendation": "property-2174",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.009,
+      "parsed_s": 0.008,
+      "first_agent_update_s": 0.01,
+      "challenge_s": 0.015,
+      "verdict_s": 0.021,
+      "end_to_end_s": 0.119,
+      "ws_delivery_s": [
+        0.104,
+        0.102,
+        0.102,
+        0.102,
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.005,
+        "round2_closed": 0.01,
+        "explained": 0.011,
+        "done": 0.011
+      }
+    },
+    {
+      "request_id": "R11",
+      "task_id": "tr-da0b676f7e63434a952a",
+      "status": "awaiting_approval",
+      "recommendation": "property-2075",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.012,
+      "challenge_s": null,
+      "verdict_s": 0.022,
+      "end_to_end_s": 0.122,
+      "ws_delivery_s": [
+        0.1
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R12",
+      "task_id": "tr-1061cabf33964477b4a0",
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.025,
+      "end_to_end_s": 0.126,
+      "ws_delivery_s": [
+        0.109,
+        0.109,
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R13",
+      "task_id": "tr-74147783d24d45468ae7",
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": 0.023,
+      "verdict_s": 0.033,
+      "end_to_end_s": 0.128,
+      "ws_delivery_s": [
+        0.105,
+        0.102,
+        0.102,
+        0.102,
+        0.095
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "round2_closed": 0.016,
+        "explained": 0.017,
+        "done": 0.017
+      }
+    },
+    {
+      "request_id": "R14",
+      "task_id": "tr-3b4b590e48ba48d092f5",
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.103
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R15",
+      "task_id": "tr-99549e3600284e1c9120",
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": 0.027,
+      "verdict_s": 0.04,
+      "end_to_end_s": 0.136,
+      "ws_delivery_s": [
+        0.104,
+        0.101,
+        0.101,
+        0.101,
+        0.095
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.01,
+        "round2_closed": 0.022,
+        "explained": 0.023,
+        "done": 0.023
+      }
+    },
+    {
+      "request_id": "R16",
+      "task_id": "tr-65927534fdea45a8ad26",
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R17",
+      "task_id": "tr-ca82aa96ac94445e822b",
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.03,
+      "end_to_end_s": 0.13,
+      "ws_delivery_s": [
+        0.1
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R18",
+      "task_id": "tr-0eccd727021e4c8b939f",
+      "status": "awaiting_approval",
+      "recommendation": "property-2084",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.01,
+      "parsed_s": 0.01,
+      "first_agent_update_s": 0.011,
+      "challenge_s": 0.015,
+      "verdict_s": 0.021,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.106,
+        0.104,
+        0.104,
+        0.104,
+        0.105
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.004,
+        "round2_closed": 0.009,
+        "explained": 0.01,
+        "done": 0.01
+      }
+    },
+    {
+      "request_id": "R19",
+      "task_id": "tr-204447a7a70e4cf180a3",
+      "status": "awaiting_approval",
+      "recommendation": "property-2025",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.01,
+      "first_agent_update_s": 0.012,
+      "challenge_s": null,
+      "verdict_s": 0.02,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.104
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R20",
+      "task_id": "tr-b167d1d2330340bea4a5",
+      "status": "awaiting_approval",
+      "recommendation": "property-2180",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.126,
+      "ws_delivery_s": [
+        0.103
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R21",
+      "task_id": "tr-41641e4be6644980aaf5",
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.026,
+      "end_to_end_s": 0.13,
+      "ws_delivery_s": [
+        0.11,
+        0.11,
+        0.105
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R22",
+      "task_id": "tr-6f5ea8ed8a434ba9ae81",
+      "status": "awaiting_approval",
+      "recommendation": "property-2028",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R23",
+      "task_id": "tr-5dca84b640b749caa513",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R24",
+      "task_id": "tr-d0fecdf4231a4fabaeee",
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.11,
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R25",
+      "task_id": "tr-c097adb987554f598284",
+      "status": "awaiting_approval",
+      "recommendation": "property-2019",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.011,
+      "parsed_s": 0.01,
+      "first_agent_update_s": 0.012,
+      "challenge_s": null,
+      "verdict_s": 0.021,
+      "end_to_end_s": 0.121,
+      "ws_delivery_s": [
+        0.099
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R26",
+      "task_id": "tr-ba9696ec2a7944d3ba79",
+      "status": "awaiting_approval",
+      "recommendation": "property-2084",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.126,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R27",
+      "task_id": "tr-3941b443f5e44f05a0e4",
+      "status": "awaiting_approval",
+      "recommendation": "property-2149",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": 0.021,
+      "verdict_s": 0.032,
+      "end_to_end_s": 0.129,
+      "ws_delivery_s": [
+        0.107,
+        0.102,
+        0.099,
+        0.099,
+        0.099,
+        0.097
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "round2_closed": 0.016,
+        "explained": 0.017,
+        "done": 0.017
+      }
+    },
+    {
+      "request_id": "R28",
+      "task_id": "tr-017234c35d3d43d38099",
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.127,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R29",
+      "task_id": "tr-9aec0861e9e24f67b56a",
+      "status": "awaiting_approval",
+      "recommendation": "property-2087",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R30",
+      "task_id": "tr-380ef95922994522b5b8",
+      "status": "awaiting_approval",
+      "recommendation": "property-2196",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.027,
+      "end_to_end_s": 0.129,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R31",
+      "task_id": "tr-68eb87b8b13c4a78b17d",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.127,
+      "ws_delivery_s": [
+        0.103
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R32",
+      "task_id": "tr-b48213aa64194e1f86ba",
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.123,
+      "ws_delivery_s": [
+        0.1
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R33",
+      "task_id": "tr-37aeab1314fb49a28d03",
+      "status": "awaiting_approval",
+      "recommendation": "property-2147",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.009,
+      "parsed_s": 0.008,
+      "first_agent_update_s": 0.009,
+      "challenge_s": null,
+      "verdict_s": 0.015,
+      "end_to_end_s": 0.121,
+      "ws_delivery_s": [
+        0.105
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.004,
+        "explained": 0.004,
+        "done": 0.004
+      }
+    },
+    {
+      "request_id": "R34",
+      "task_id": "tr-5c5a7a9d6d81441d8b3c",
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.025,
+      "end_to_end_s": 0.127,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R35",
+      "task_id": "tr-26c540ec7f474fcf8a81",
+      "status": "awaiting_approval",
+      "recommendation": "property-2094",
+      "method": "rule_forced",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.016,
+      "challenge_s": 0.028,
+      "verdict_s": 0.04,
+      "end_to_end_s": 0.132,
+      "ws_delivery_s": [
+        0.104,
+        0.101,
+        0.1,
+        0.1,
+        0.092
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "round2_closed": 0.019,
+        "explained": 0.02,
+        "done": 0.02
+      }
+    },
+    {
+      "request_id": "R36",
+      "task_id": "tr-83e7b6733cc940ca9fb3",
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.032,
+      "end_to_end_s": 0.129,
+      "ws_delivery_s": [
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.01,
+        "explained": 0.011,
+        "done": 0.011
+      }
+    },
+    {
+      "request_id": "R37",
+      "task_id": "tr-087f9bc996d24f948ab2",
+      "status": "awaiting_approval",
+      "recommendation": "property-2166",
+      "method": "majority",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.015,
+      "challenge_s": 0.027,
+      "verdict_s": 0.043,
+      "end_to_end_s": 0.128,
+      "ws_delivery_s": [
+        0.101,
+        0.098,
+        0.098,
+        0.097,
+        0.085
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.011,
+        "round2_closed": 0.026,
+        "explained": 0.027,
+        "done": 0.027
+      }
+    },
+    {
+      "request_id": "R38",
+      "task_id": "tr-9e90de642ed345f78c66",
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.017,
+      "challenge_s": null,
+      "verdict_s": 0.03,
+      "end_to_end_s": 0.128,
+      "ws_delivery_s": [
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.01,
+        "explained": 0.011,
+        "done": 0.011
+      }
+    },
+    {
+      "request_id": "R39",
+      "task_id": "tr-aeac5720d7234fb2915e",
+      "status": "awaiting_approval",
+      "recommendation": "property-2166",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.023,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R40",
+      "task_id": "tr-d241c5c7442d44998662",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.013,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.026,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.099
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R41",
+      "task_id": "tr-1f44e6e4457e48178985",
+      "status": "awaiting_approval",
+      "recommendation": "property-2070",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.126,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.006,
+        "done": 0.006
+      }
+    },
+    {
+      "request_id": "R42",
+      "task_id": "tr-bfd65e2186e74f4098a5",
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R43",
+      "task_id": "tr-7c63c038af254205867a",
+      "status": "awaiting_approval",
+      "recommendation": "property-2066",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.01,
+      "parsed_s": 0.01,
+      "first_agent_update_s": 0.012,
+      "challenge_s": null,
+      "verdict_s": 0.02,
+      "end_to_end_s": 0.121,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.005,
+        "explained": 0.006,
+        "done": 0.006
+      }
+    },
+    {
+      "request_id": "R44",
+      "task_id": "tr-4c5f0f73e5ee4abca7d7",
+      "status": "awaiting_approval",
+      "recommendation": "property-2044",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.025,
+      "end_to_end_s": 0.127,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R45",
+      "task_id": "tr-83ed3d31c24a4ea29a27",
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.011,
+      "first_agent_update_s": 0.013,
+      "challenge_s": null,
+      "verdict_s": 0.022,
+      "end_to_end_s": 0.123,
+      "ws_delivery_s": [
+        0.101
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R46",
+      "task_id": "tr-d9d9e4f563764b62954c",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.024,
+      "end_to_end_s": 0.123,
+      "ws_delivery_s": [
+        0.099
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    },
+    {
+      "request_id": "R47",
+      "task_id": "tr-ed1b50a974694f499dc8",
+      "status": "awaiting_approval",
+      "recommendation": "property-2053",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.014,
+      "parsed_s": 0.014,
+      "first_agent_update_s": 0.017,
+      "challenge_s": null,
+      "verdict_s": 0.033,
+      "end_to_end_s": 0.134,
+      "ws_delivery_s": [
+        0.102
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.006,
+        "explained": 0.007,
+        "done": 0.007
+      }
+    },
+    {
+      "request_id": "R48",
+      "task_id": "tr-2ef3bdfadc674b0b9cac",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.022,
+      "end_to_end_s": 0.126,
+      "ws_delivery_s": [
+        0.104
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.005,
+        "explained": 0.006,
+        "done": 0.006
+      }
+    },
+    {
+      "request_id": "R49",
+      "task_id": "tr-9d551180b0b544d98552",
+      "status": "awaiting_approval",
+      "recommendation": "property-2001",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.013,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.015,
+      "challenge_s": null,
+      "verdict_s": 0.025,
+      "end_to_end_s": 0.124,
+      "ws_delivery_s": [
+        0.098
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.007,
+        "explained": 0.008,
+        "done": 0.008
+      }
+    },
+    {
+      "request_id": "R50",
+      "task_id": "tr-48131d5f226d4eda9d10",
+      "status": "awaiting_approval",
+      "recommendation": "property-2157",
+      "method": "consensus",
+      "explanation_source": "template_fallback",
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "accepted_s": 0.012,
+      "parsed_s": 0.012,
+      "first_agent_update_s": 0.014,
+      "challenge_s": null,
+      "verdict_s": 0.026,
+      "end_to_end_s": 0.125,
+      "ws_delivery_s": [
+        0.099
+      ],
+      "chair_timings_s": {
+        "round0_closed": 0.008,
+        "explained": 0.009,
+        "done": 0.009
+      }
+    }
+  ],
+  "timings_s": {
+    "request_accepted": {
+      "n": 50,
+      "p50": 0.012,
+      "p95": 0.013,
+      "max": 0.014
+    },
+    "first_agent_update": {
+      "n": 50,
+      "p50": 0.014,
+      "p95": 0.016,
+      "max": 0.017
+    },
+    "challenge": {
+      "n": 9,
+      "p50": 0.023,
+      "p95": 0.028,
+      "max": 0.028
+    },
+    "verdict": {
+      "n": 50,
+      "p50": 0.024,
+      "p95": 0.04,
+      "max": 0.043
+    },
+    "verdict_on_screen": {
+      "n": 50,
+      "p50": 0.125,
+      "p95": 0.134,
+      "max": 0.136
+    },
+    "ws_delivery": {
+      "n": 98,
+      "p50": 0.101,
+      "p95": 0.11,
+      "max": 0.11
+    }
+  },
+  "stream_poll_s": 0.1,
+  "explain_mode": "llm"
+}

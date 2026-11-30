@@ -1,0 +1,9 @@
+[09:48:12] started api pid=56231 port=8012
+[09:48:12] started worker-1 pid=56244 env={}
+[09:48:13] started worker-2 pid=56245 env={}
+[09:48:19] viewer=guest-1001 property=property-2001 trials=30 (+1 warm-up)
+[09:48:28]   PASS  every_booking_accepted
+[09:48:28]   PASS  viewer_received_every_push
+[09:48:28]   PASS  every_stale_booking_refused_409
+[09:48:28] request→push {'n': 30, 'mean': 22.3, 'p50': 23.2, 'p95': 26.6, 'max': 28.3}  event→push {'n': 30, 'mean': 7.0, 'p50': 7.0, 'p95': 8.7, 'max': 9.9}
+[09:48:28] RESULT: PASS

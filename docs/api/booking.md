@@ -515,6 +515,8 @@ The client can also subscribe to a property's calendar to see "dates just taken"
 
 The server then forwards `property.availability.updated` for that property. After a disconnect, the client calls `/bookings/get` or `/bookings/calendar` to recover state, so a missed push never leaves the UI wrong.
 
+**[impl] Real-time collaborative booking state (§13.4).** A guest viewing a property's calendar receives `property.availability.updated` as soon as another guest's request holds a night. The UI marks the night taken and disables the request button without a refresh. A request built from a stale calendar is still refused: the API pre-check returns `409 DATES_UNAVAILABLE`, and if the pre-check is bypassed, the worker's primary-key insert rejects it. `make calendar-push` measures the latency to a second viewer and checks that each stale request is refused → `reports/perf/booking/calendar_push/`.
+
 ## Dashboards (§5, §8)
 
 Both are read-only and computed from MySQL plus the sources named below.

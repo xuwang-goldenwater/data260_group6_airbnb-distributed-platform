@@ -63,6 +63,9 @@ make consumer-recovery              # evidence → reports/perf/booking/consumer
 # spec 13.3 availability conflict: concurrent host blocks + bookings on the same nights (stop manual workers first)
 make availability-conflict          # evidence → reports/perf/booking/availability_conflict/
 
+# spec 13.4: latency of the "dates taken" push to a second viewer, and stale bookings refused
+make calendar-push                  # evidence → reports/perf/booking/calendar_push/
+
 make complete-stays                 # confirmed → completed after check_out (BOOKING_CLOCK_DATE=... to move "today")
 make test-booking                   # pytest (uses the isolated database airbnb_booking_test)
 make booking-perf                   # task 5.2 evidence → reports/perf/booking/

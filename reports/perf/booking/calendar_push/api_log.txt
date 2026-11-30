@@ -1,0 +1,127 @@
+2026-11-28 09:48:12,621 INFO [booking-api] booking.ws ws gateway consuming booking.updated,property.availability.updated as group=booking-status
+2026-11-28 09:48:12,621 INFO [booking-api] booking.api booking-api ready precheck=True property_source=seed spread_partitions=False
+2026-11-28 09:48:12,699 INFO [booking-api] booking.ws ws gateway assigned 6 partitions
+2026-11-28 09:48:20,347 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBCZ89XKJKCVXWS0SECKQ trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,347 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBCZ89XKJKCVXWS0SECKQ property_id=property-2001 guest_id=guest-1002 trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,347 INFO [booking-api] booking.api POST /bookings/create -> 202 25.1ms trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,373 INFO [booking-api] booking.api POST /bookings/create -> 409 2.6ms trace_id=tr-01M8HMBD0JYA9HNCX13QC2WQ1Z
+2026-11-28 09:48:20,594 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBD76W11GHHQ5T051XKB2 trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,594 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBD76W11GHHQ5T051XKB2 property_id=property-2001 guest_id=guest-1003 trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,594 INFO [booking-api] booking.api POST /bookings/create -> 202 16.5ms trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,608 INFO [booking-api] booking.api POST /bookings/create -> 409 3.8ms trace_id=tr-01M8HMBD7WW6NJ2PF1XYDX9N9T
+2026-11-28 09:48:20,828 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBDEHS8AQ8TGJNQ21JBVQ trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,828 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBDEHS8AQ8TGJNQ21JBVQ property_id=property-2001 guest_id=guest-1004 trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,829 INFO [booking-api] booking.api POST /bookings/create -> 202 16.3ms trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,840 INFO [booking-api] booking.api POST /bookings/create -> 409 3.8ms trace_id=tr-01M8HMBDF5ZG7NB5PNZZ6Z8J9E
+2026-11-28 09:48:21,060 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBDNVWH65KWRKFBZWNAP7 trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,060 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBDNVWH65KWRKFBZWNAP7 property_id=property-2001 guest_id=guest-1005 trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,061 INFO [booking-api] booking.api POST /bookings/create -> 202 15.3ms trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,073 INFO [booking-api] booking.api POST /bookings/create -> 409 3.4ms trace_id=tr-01M8HMBDPEA284W2DCTY10HC8Y
+2026-11-28 09:48:21,292 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBDX310P4Q0RW5VFQPWWN trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,293 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBDX310P4Q0RW5VFQPWWN property_id=property-2001 guest_id=guest-1006 trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,293 INFO [booking-api] booking.api POST /bookings/create -> 202 14.7ms trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,305 INFO [booking-api] booking.api POST /bookings/create -> 409 3.5ms trace_id=tr-01M8HMBDXNTKAD1YA37DG93TCZ
+2026-11-28 09:48:21,525 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBE4BRJAXNEFEFVWMPYA6 trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,526 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBE4BRJAXNEFEFVWMPYA6 property_id=property-2001 guest_id=guest-1007 trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,526 INFO [booking-api] booking.api POST /bookings/create -> 202 15.7ms trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,538 INFO [booking-api] booking.api POST /bookings/create -> 409 3.7ms trace_id=tr-01M8HMBE4ZJWHKW1KXZSD4W75P
+2026-11-28 09:48:21,757 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBEBMWB4ZX3F8GE11CCJV trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,757 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBEBMWB4ZX3F8GE11CCJV property_id=property-2001 guest_id=guest-1008 trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,758 INFO [booking-api] booking.api POST /bookings/create -> 202 14.3ms trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,770 INFO [booking-api] booking.api POST /bookings/create -> 409 3.9ms trace_id=tr-01M8HMBEC6JK24657BR0HH6K2K
+2026-11-28 09:48:21,988 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBEJV1DFCMXNSW34D5SZV trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:21,988 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBEJV1DFCMXNSW34D5SZV property_id=property-2001 guest_id=guest-1009 trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:21,989 INFO [booking-api] booking.api POST /bookings/create -> 202 14.2ms trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:22,000 INFO [booking-api] booking.api POST /bookings/create -> 409 3.7ms trace_id=tr-01M8HMBEKCNV4Z13H7X0WW5VEN
+2026-11-28 09:48:22,224 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBET0QJ5ACE34Y8V0RADY trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,224 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBET0QJ5ACE34Y8V0RADY property_id=property-2001 guest_id=guest-1010 trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,224 INFO [booking-api] booking.api POST /bookings/create -> 202 20.5ms trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,235 INFO [booking-api] booking.api POST /bookings/create -> 409 3.2ms trace_id=tr-01M8HMBETQ6EKBTFRFKMHWKDHN
+2026-11-28 09:48:22,454 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBF1CEG1YZ25HZE9TRMGT trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,454 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBF1CEG1YZ25HZE9TRMGT property_id=property-2001 guest_id=guest-1011 trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,455 INFO [booking-api] booking.api POST /bookings/create -> 202 15.5ms trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,467 INFO [booking-api] booking.api POST /bookings/create -> 409 3.5ms trace_id=tr-01M8HMBF1ZSRC6XY549RTAB3FR
+2026-11-28 09:48:22,689 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBF8NXP3SY68KGQXG6AXN trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,689 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBF8NXP3SY68KGQXG6AXN property_id=property-2001 guest_id=guest-1012 trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,690 INFO [booking-api] booking.api POST /bookings/create -> 202 16.2ms trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,699 INFO [booking-api] booking.api POST /bookings/create -> 409 2.9ms trace_id=tr-01M8HMBF98WF0290EPB5VEHJBC
+2026-11-28 09:48:22,920 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBFFWDMXCEHK5GX6GDJJY trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,920 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBFFWDMXCEHK5GX6GDJJY property_id=property-2001 guest_id=guest-1013 trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,921 INFO [booking-api] booking.api POST /bookings/create -> 202 17.1ms trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,932 INFO [booking-api] booking.api POST /bookings/create -> 409 3.1ms trace_id=tr-01M8HMBFGH5X84TKQ36Y2NAD6Q
+2026-11-28 09:48:23,153 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBFQ7CFZVD05F7CAQ55C8 trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,154 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBFQ7CFZVD05F7CAQ55C8 property_id=property-2001 guest_id=guest-1014 trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,154 INFO [booking-api] booking.api POST /bookings/create -> 202 17.1ms trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,166 INFO [booking-api] booking.api POST /bookings/create -> 409 3.9ms trace_id=tr-01M8HMBFQTG3P4FQH7NZYQR67V
+2026-11-28 09:48:23,384 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBFYEP9ZG0GV9JN03AKP8 trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,384 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBFYEP9ZG0GV9JN03AKP8 property_id=property-2001 guest_id=guest-1015 trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,385 INFO [booking-api] booking.api POST /bookings/create -> 202 15.5ms trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,396 INFO [booking-api] booking.api POST /bookings/create -> 409 3.6ms trace_id=tr-01M8HMBFZ00E4JZM6HS9HGEE7N
+2026-11-28 09:48:23,617 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBG5PZGSMW8JRQQ9YEQ8Y trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,617 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBG5PZGSMW8JRQQ9YEQ8Y property_id=property-2001 guest_id=guest-1016 trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,618 INFO [booking-api] booking.api POST /bookings/create -> 202 16.4ms trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,632 INFO [booking-api] booking.api POST /bookings/create -> 409 4.3ms trace_id=tr-01M8HMBG6CFWSCPCAJH2JB4Z4J
+2026-11-28 09:48:23,849 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBGD0DYPBE3F7SPDKAX3N trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,849 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBGD0DYPBE3F7SPDKAX3N property_id=property-2001 guest_id=guest-1017 trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,850 INFO [booking-api] booking.api POST /bookings/create -> 202 13.2ms trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,859 INFO [booking-api] booking.api POST /bookings/create -> 409 3.0ms trace_id=tr-01M8HMBGDGGFQ1126XCBCMS8KN
+2026-11-28 09:48:24,080 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBGM5E73DD4YZTJJG15HM trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,080 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBGM5E73DD4YZTJJG15HM property_id=property-2001 guest_id=guest-1018 trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,080 INFO [booking-api] booking.api POST /bookings/create -> 202 15.6ms trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,092 INFO [booking-api] booking.api POST /bookings/create -> 409 3.6ms trace_id=tr-01M8HMBGMRF8Z8D9X25NSAX0KJ
+2026-11-28 09:48:24,306 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBGVCDR4Z34J4C44CCPMC trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,306 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBGVCDR4Z34J4C44CCPMC property_id=property-2001 guest_id=guest-1019 trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,306 INFO [booking-api] booking.api POST /bookings/create -> 202 8.9ms trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,314 INFO [booking-api] booking.api POST /bookings/create -> 409 2.7ms trace_id=tr-01M8HMBGVRNBT43Y3S1NX0G77W
+2026-11-28 09:48:24,532 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBH2BW28XZKEVZNPQHC8V trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,532 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBH2BW28XZKEVZNPQHC8V property_id=property-2001 guest_id=guest-1020 trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,532 INFO [booking-api] booking.api POST /bookings/create -> 202 12.6ms trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,541 INFO [booking-api] booking.api POST /bookings/create -> 409 2.8ms trace_id=tr-01M8HMBH2V51Q68RZNED5RCPTT
+2026-11-28 09:48:24,757 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBH9ECP88B2SDCE8FFPV1 trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,757 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBH9ECP88B2SDCE8FFPV1 property_id=property-2001 guest_id=guest-1021 trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,757 INFO [booking-api] booking.api POST /bookings/create -> 202 10.6ms trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,767 INFO [booking-api] booking.api POST /bookings/create -> 409 3.2ms trace_id=tr-01M8HMBH9WPKT8CDMWTF2987WT
+2026-11-28 09:48:24,979 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBHGD9VZ4V6PG6GHV6AZA trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,979 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBHGD9VZ4V6PG6GHV6AZA property_id=property-2001 guest_id=guest-1022 trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,979 INFO [booking-api] booking.api POST /bookings/create -> 202 8.5ms trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,987 INFO [booking-api] booking.api POST /bookings/create -> 409 2.3ms trace_id=tr-01M8HMBHGRDBKS4C8FEEW81KBW
+2026-11-28 09:48:25,198 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBHQ7WQ9F6HPW10BR1VKV trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,198 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBHQ7WQ9F6HPW10BR1VKV property_id=property-2001 guest_id=guest-1023 trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,198 INFO [booking-api] booking.api POST /bookings/create -> 202 10.1ms trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,217 INFO [booking-api] booking.api POST /bookings/create -> 409 8.2ms trace_id=tr-01M8HMBHQSZ9ZVS2CHHB120Q19
+2026-11-28 09:48:25,432 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBHYHB7CGX4C4898FPK24 trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,432 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBHYHB7CGX4C4898FPK24 property_id=property-2001 guest_id=guest-1024 trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,432 INFO [booking-api] booking.api POST /bookings/create -> 202 10.8ms trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,439 INFO [booking-api] booking.api POST /bookings/create -> 409 2.2ms trace_id=tr-01M8HMBHYWVFT6AQCYAVYYPS0E
+2026-11-28 09:48:25,652 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBJ5ETG02MK96B0DSK5V1 trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,653 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBJ5ETG02MK96B0DSK5V1 property_id=property-2001 guest_id=guest-1025 trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,653 INFO [booking-api] booking.api POST /bookings/create -> 202 10.3ms trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,663 INFO [booking-api] booking.api POST /bookings/create -> 409 2.7ms trace_id=tr-01M8HMBJ5WFZQA76EM9E9QEV85
+2026-11-28 09:48:25,881 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBJCG9WV23A3M25QFP18G trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,881 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBJCG9WV23A3M25QFP18G property_id=property-2001 guest_id=guest-1026 trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,882 INFO [booking-api] booking.api POST /bookings/create -> 202 13.9ms trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,892 INFO [booking-api] booking.api POST /bookings/create -> 409 3.1ms trace_id=tr-01M8HMBJD0CQ6QEFNYXNQ2SGTM
+2026-11-28 09:48:26,111 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBJKPFBD4QGDZG9001870 trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,111 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBJKPFBD4QGDZG9001870 property_id=property-2001 guest_id=guest-1027 trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,112 INFO [booking-api] booking.api POST /bookings/create -> 202 14.6ms trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,124 INFO [booking-api] booking.api POST /bookings/create -> 409 3.6ms trace_id=tr-01M8HMBJM8BAPM1C3CXRFDTHGC
+2026-11-28 09:48:26,344 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBJTX3CRM6J6VKPZ9CNQ6 trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,344 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBJTX3CRM6J6VKPZ9CNQ6 property_id=property-2001 guest_id=guest-1028 trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,344 INFO [booking-api] booking.api POST /bookings/create -> 202 15.0ms trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,355 INFO [booking-api] booking.api POST /bookings/create -> 409 3.5ms trace_id=tr-01M8HMBJVGRW2KFESD3FCBXCSJ
+2026-11-28 09:48:26,573 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBK24G4R07B24R1YTGQKX trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,574 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBK24G4R07B24R1YTGQKX property_id=property-2001 guest_id=guest-1029 trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,574 INFO [booking-api] booking.api POST /bookings/create -> 202 15.1ms trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,586 INFO [booking-api] booking.api POST /bookings/create -> 409 3.9ms trace_id=tr-01M8HMBK2P4AS8MDHDFFGB943X
+2026-11-28 09:48:26,805 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBK9C2JNWG2GQ7BB9XW8D trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,805 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBK9C2JNWG2GQ7BB9XW8D property_id=property-2001 guest_id=guest-1030 trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,805 INFO [booking-api] booking.api POST /bookings/create -> 202 15.8ms trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,816 INFO [booking-api] booking.api POST /bookings/create -> 409 3.2ms trace_id=tr-01M8HMBK9XYRQDK9VY9T1ETSNM
+2026-11-28 09:48:27,036 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBKGJ0YMRZPSFVQQN7C2Y trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,036 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBKGJ0YMRZPSFVQQN7C2Y property_id=property-2001 guest_id=guest-1031 trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,036 INFO [booking-api] booking.api POST /bookings/create -> 202 15.5ms trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,046 INFO [booking-api] booking.api POST /bookings/create -> 409 3.3ms trace_id=tr-01M8HMBKH3EX0DTN4AGJGT5XA3
+2026-11-28 09:48:27,259 INFO [booking-api] booking.outbox published topic=booking.requested idempotency_key=booking.requested:res-01M8HMBKQMYR9J735B08HK114R trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,259 INFO [booking-api] booking.service booking requested reservation_id=res-01M8HMBKQMYR9J735B08HK114R property_id=property-2001 guest_id=guest-1032 trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,259 INFO [booking-api] booking.api POST /bookings/create -> 202 11.2ms trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,268 INFO [booking-api] booking.api POST /bookings/create -> 409 2.8ms trace_id=tr-01M8HMBKR1X6216VTBNPEQ9P0K

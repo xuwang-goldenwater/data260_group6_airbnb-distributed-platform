@@ -1,0 +1,130 @@
+2026-11-28 09:48:13,127 INFO [worker-2] booking.worker worker started id=worker-2 group=booking-worker fault=- transient_faults=0
+2026-11-28 09:48:16,045 INFO [worker-2] booking.worker assigned partitions []
+2026-11-28 09:48:19,103 INFO [worker-2] booking.worker assigned partitions [0]
+2026-11-28 09:48:20,366 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBCZ89XKJKCVXWS0SECKQ outcome=held retries=0 partition=0 offset=1065 trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,370 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBCZ89XKJKCVXWS0SECKQ:v2 trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,370 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBCZ89XKJKCVXWS0SECKQ:held trace_id=tr-01M8HMBCZ2649A94N1Y0A0SW9F
+2026-11-28 09:48:20,371 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1066
+2026-11-28 09:48:20,599 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBD76W11GHHQ5T051XKB2 outcome=held retries=0 partition=0 offset=1066 trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,604 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBD76W11GHHQ5T051XKB2:v2 trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,604 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBD76W11GHHQ5T051XKB2:held trace_id=tr-01M8HMBD72TNGBMVYKD8WQG1C3
+2026-11-28 09:48:20,604 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1067
+2026-11-28 09:48:20,832 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBDEHS8AQ8TGJNQ21JBVQ outcome=held retries=0 partition=0 offset=1067 trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,837 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBDEHS8AQ8TGJNQ21JBVQ:v2 trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,837 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBDEHS8AQ8TGJNQ21JBVQ:held trace_id=tr-01M8HMBDEDJBXKBHR34MRHHSJZ
+2026-11-28 09:48:20,837 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1068
+2026-11-28 09:48:21,065 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBDNVWH65KWRKFBZWNAP7 outcome=held retries=0 partition=0 offset=1068 trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,070 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBDNVWH65KWRKFBZWNAP7:v2 trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,070 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBDNVWH65KWRKFBZWNAP7:held trace_id=tr-01M8HMBDNNAKMG9WEJWC3E1364
+2026-11-28 09:48:21,070 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1069
+2026-11-28 09:48:21,297 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBDX310P4Q0RW5VFQPWWN outcome=held retries=0 partition=0 offset=1069 trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,301 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBDX310P4Q0RW5VFQPWWN:v2 trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,302 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBDX310P4Q0RW5VFQPWWN:held trace_id=tr-01M8HMBDWYFJ8S9T0YGEMFF6PH
+2026-11-28 09:48:21,302 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1070
+2026-11-28 09:48:21,530 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBE4BRJAXNEFEFVWMPYA6 outcome=held retries=0 partition=0 offset=1070 trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,536 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBE4BRJAXNEFEFVWMPYA6:v2 trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,536 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBE4BRJAXNEFEFVWMPYA6:held trace_id=tr-01M8HMBE469KGDPF8VMN1SPSZA
+2026-11-28 09:48:21,537 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1071
+2026-11-28 09:48:21,762 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBEBMWB4ZX3F8GE11CCJV outcome=held retries=0 partition=0 offset=1071 trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,766 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBEBMWB4ZX3F8GE11CCJV:v2 trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,766 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBEBMWB4ZX3F8GE11CCJV:held trace_id=tr-01M8HMBEBF0WN197KXE190M9SY
+2026-11-28 09:48:21,767 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1072
+2026-11-28 09:48:21,992 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBEJV1DFCMXNSW34D5SZV outcome=held retries=0 partition=0 offset=1072 trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:21,997 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBEJV1DFCMXNSW34D5SZV:v2 trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:21,997 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBEJV1DFCMXNSW34D5SZV:held trace_id=tr-01M8HMBEJPET5D0364DZ4R5PB1
+2026-11-28 09:48:21,998 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1073
+2026-11-28 09:48:22,228 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBET0QJ5ACE34Y8V0RADY outcome=held retries=0 partition=0 offset=1073 trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,232 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBET0QJ5ACE34Y8V0RADY:v2 trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,233 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBET0QJ5ACE34Y8V0RADY:held trace_id=tr-01M8HMBESWXR9Q9JJN1JAFE9JR
+2026-11-28 09:48:22,233 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1074
+2026-11-28 09:48:22,458 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBF1CEG1YZ25HZE9TRMGT outcome=held retries=0 partition=0 offset=1074 trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,464 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBF1CEG1YZ25HZE9TRMGT:v2 trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,464 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBF1CEG1YZ25HZE9TRMGT:held trace_id=tr-01M8HMBF17W07E9JFDVMK7YDJT
+2026-11-28 09:48:22,464 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1075
+2026-11-28 09:48:22,693 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBF8NXP3SY68KGQXG6AXN outcome=held retries=0 partition=0 offset=1075 trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,697 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBF8NXP3SY68KGQXG6AXN:v2 trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,697 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBF8NXP3SY68KGQXG6AXN:held trace_id=tr-01M8HMBF8HQHB08613WE0BDJJN
+2026-11-28 09:48:22,698 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1076
+2026-11-28 09:48:22,926 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBFFWDMXCEHK5GX6GDJJY outcome=held retries=0 partition=0 offset=1076 trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,930 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBFFWDMXCEHK5GX6GDJJY:v2 trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,930 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBFFWDMXCEHK5GX6GDJJY:held trace_id=tr-01M8HMBFFQ7P11Z13N2TWRPTJS
+2026-11-28 09:48:22,931 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1077
+2026-11-28 09:48:23,158 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBFQ7CFZVD05F7CAQ55C8 outcome=held retries=0 partition=0 offset=1077 trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,163 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBFQ7CFZVD05F7CAQ55C8:v2 trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,163 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBFQ7CFZVD05F7CAQ55C8:held trace_id=tr-01M8HMBFQ1P8H9EB3SXYPYVRPB
+2026-11-28 09:48:23,164 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1078
+2026-11-28 09:48:23,388 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBFYEP9ZG0GV9JN03AKP8 outcome=held retries=0 partition=0 offset=1078 trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,392 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBFYEP9ZG0GV9JN03AKP8:v2 trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,393 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBFYEP9ZG0GV9JN03AKP8:held trace_id=tr-01M8HMBFY9WGPY2SYS9YEZQWE2
+2026-11-28 09:48:23,393 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1079
+2026-11-28 09:48:23,622 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBG5PZGSMW8JRQQ9YEQ8Y outcome=held retries=0 partition=0 offset=1079 trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,628 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBG5PZGSMW8JRQQ9YEQ8Y:v2 trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,628 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBG5PZGSMW8JRQQ9YEQ8Y:held trace_id=tr-01M8HMBG5HZT57B4WDKK2S8Q8Q
+2026-11-28 09:48:23,629 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1080
+2026-11-28 09:48:23,853 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBGD0DYPBE3F7SPDKAX3N outcome=held retries=0 partition=0 offset=1080 trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,859 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBGD0DYPBE3F7SPDKAX3N:v2 trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,859 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBGD0DYPBE3F7SPDKAX3N:held trace_id=tr-01M8HMBGCX482KYEDFWV5K03AS
+2026-11-28 09:48:23,859 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1081
+2026-11-28 09:48:24,084 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBGM5E73DD4YZTJJG15HM outcome=held retries=0 partition=0 offset=1081 trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,089 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBGM5E73DD4YZTJJG15HM:v2 trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,089 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBGM5E73DD4YZTJJG15HM:held trace_id=tr-01M8HMBGM1AM0NAJ4SS23C8VHN
+2026-11-28 09:48:24,089 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1082
+2026-11-28 09:48:24,309 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBGVCDR4Z34J4C44CCPMC outcome=held retries=0 partition=0 offset=1082 trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,313 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBGVCDR4Z34J4C44CCPMC:v2 trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,313 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBGVCDR4Z34J4C44CCPMC:held trace_id=tr-01M8HMBGV9N25D2VJXST5CQGT5
+2026-11-28 09:48:24,313 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1083
+2026-11-28 09:48:24,535 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBH2BW28XZKEVZNPQHC8V outcome=held retries=0 partition=0 offset=1083 trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,539 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBH2BW28XZKEVZNPQHC8V:v2 trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,539 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBH2BW28XZKEVZNPQHC8V:held trace_id=tr-01M8HMBH28WSCPB6G2XH6JWHH3
+2026-11-28 09:48:24,540 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1084
+2026-11-28 09:48:24,760 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBH9ECP88B2SDCE8FFPV1 outcome=held retries=0 partition=0 offset=1084 trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,765 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBH9ECP88B2SDCE8FFPV1:v2 trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,765 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBH9ECP88B2SDCE8FFPV1:held trace_id=tr-01M8HMBH9BJDAXQV931TD5ECG4
+2026-11-28 09:48:24,766 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1085
+2026-11-28 09:48:24,982 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBHGD9VZ4V6PG6GHV6AZA outcome=held retries=0 partition=0 offset=1085 trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,985 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBHGD9VZ4V6PG6GHV6AZA:v2 trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,985 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBHGD9VZ4V6PG6GHV6AZA:held trace_id=tr-01M8HMBHGBSQWEZVHJHB49J5JA
+2026-11-28 09:48:24,985 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1086
+2026-11-28 09:48:25,202 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBHQ7WQ9F6HPW10BR1VKV outcome=held retries=0 partition=0 offset=1086 trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,216 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBHQ7WQ9F6HPW10BR1VKV:v2 trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,216 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBHQ7WQ9F6HPW10BR1VKV:held trace_id=tr-01M8HMBHQ4A0V1GV4H042MEMVN
+2026-11-28 09:48:25,217 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1087
+2026-11-28 09:48:25,434 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBHYHB7CGX4C4898FPK24 outcome=held retries=0 partition=0 offset=1087 trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,437 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBHYHB7CGX4C4898FPK24:v2 trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,437 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBHYHB7CGX4C4898FPK24:held trace_id=tr-01M8HMBHYDWK9VDSBY4TKQ6XDK
+2026-11-28 09:48:25,437 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1088
+2026-11-28 09:48:25,656 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBJ5ETG02MK96B0DSK5V1 outcome=held retries=0 partition=0 offset=1088 trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,660 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBJ5ETG02MK96B0DSK5V1:v2 trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,660 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBJ5ETG02MK96B0DSK5V1:held trace_id=tr-01M8HMBJ5BVJ3RT1W8R1339GJK
+2026-11-28 09:48:25,660 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1089
+2026-11-28 09:48:25,885 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBJCG9WV23A3M25QFP18G outcome=held retries=0 partition=0 offset=1089 trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,889 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBJCG9WV23A3M25QFP18G:v2 trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,889 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBJCG9WV23A3M25QFP18G:held trace_id=tr-01M8HMBJCCTNX52JCQ4XVGV98E
+2026-11-28 09:48:25,890 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1090
+2026-11-28 09:48:26,115 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBJKPFBD4QGDZG9001870 outcome=held retries=0 partition=0 offset=1090 trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,120 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBJKPFBD4QGDZG9001870:v2 trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,120 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBJKPFBD4QGDZG9001870:held trace_id=tr-01M8HMBJKHTEJAF68DG023S0NR
+2026-11-28 09:48:26,120 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1091
+2026-11-28 09:48:26,347 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBJTX3CRM6J6VKPZ9CNQ6 outcome=held retries=0 partition=0 offset=1091 trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,352 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBJTX3CRM6J6VKPZ9CNQ6:v2 trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,352 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBJTX3CRM6J6VKPZ9CNQ6:held trace_id=tr-01M8HMBJTSV5BNBGZV7RX16NA6
+2026-11-28 09:48:26,352 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1092
+2026-11-28 09:48:26,577 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBK24G4R07B24R1YTGQKX outcome=held retries=0 partition=0 offset=1092 trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,582 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBK24G4R07B24R1YTGQKX:v2 trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,582 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBK24G4R07B24R1YTGQKX:held trace_id=tr-01M8HMBK1ZBQW71GGGJEHZ1C7H
+2026-11-28 09:48:26,583 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1093
+2026-11-28 09:48:26,809 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBK9C2JNWG2GQ7BB9XW8D outcome=held retries=0 partition=0 offset=1093 trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,813 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBK9C2JNWG2GQ7BB9XW8D:v2 trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,813 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBK9C2JNWG2GQ7BB9XW8D:held trace_id=tr-01M8HMBK957E3M70480JT44JCV
+2026-11-28 09:48:26,814 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1094
+2026-11-28 09:48:27,040 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBKGJ0YMRZPSFVQQN7C2Y outcome=held retries=0 partition=0 offset=1094 trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,044 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBKGJ0YMRZPSFVQQN7C2Y:v2 trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,044 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBKGJ0YMRZPSFVQQN7C2Y:held trace_id=tr-01M8HMBKGC4Y9BZBQMYR2Y50HR
+2026-11-28 09:48:27,045 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1095
+2026-11-28 09:48:27,262 INFO [worker-2] booking.worker processed reservation_id=res-01M8HMBKQMYR9J735B08HK114R outcome=held retries=0 partition=0 offset=1095 trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,265 INFO [worker-2] booking.outbox published topic=booking.updated idempotency_key=booking.updated:res-01M8HMBKQMYR9J735B08HK114R:v2 trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,265 INFO [worker-2] booking.outbox published topic=property.availability.updated idempotency_key=availability:res-01M8HMBKQMYR9J735B08HK114R:held trace_id=tr-01M8HMBKQGF5WDKE7K04FDBM1J
+2026-11-28 09:48:27,265 INFO [worker-2] booking.worker committed offset partition=0 next_offset=1096
+2026-11-28 09:48:27,676 INFO [worker-2] booking.worker signal 15: stopping after the current record
+2026-11-28 09:48:27,783 INFO [worker-2] booking.worker revoked partitions [0]
+2026-11-28 09:48:27,783 INFO [worker-2] booking.worker worker stopped id=worker-2

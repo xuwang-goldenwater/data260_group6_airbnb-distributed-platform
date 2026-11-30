@@ -207,7 +207,10 @@ async function refresh(flashId) {
       const d = await call("/dashboards/host", { days: 30 });
       $("hostDash").innerHTML = stat("Views", d.funnel.views ?? "n/a") + stat("Saves", d.funnel.saves ?? "n/a")
         + stat("Requests", d.funnel.requests) + stat("Confirmed", d.funnel.confirmed) + stat("Occupancy", (d.occupancy_rate * 100).toFixed(1) + "%")
-        + stat("Revenue", "$" + d.revenue) + stat("Declined", d.declined) + stat("Cancel g/h", d.cancellations.by_guest + "/" + d.cancellations.by_host)
+        + stat("Revenue", "$" + d.revenue)
+        + stat("Avg paid/night", d.average_nightly_price == null ? "—" : "$" + d.average_nightly_price.toFixed(2))
+        + stat("Avg listed/night", d.average_listed_price == null ? "—" : "$" + d.average_listed_price.toFixed(2))
+        + stat("Declined", d.declined) + stat("Cancel g/h", d.cancellations.by_guest + "/" + d.cancellations.by_host)
         + stat("Rating", d.average_rating ?? "—") + stat("Median reply", d.median_response_minutes == null ? "—" : d.median_response_minutes + " min");
       if (flashId && $("h-" + flashId)) $("h-" + flashId).classList.add("flash");
     } catch (e) { log(e.message, "err"); }

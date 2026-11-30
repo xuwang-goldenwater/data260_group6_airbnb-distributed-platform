@@ -4,6 +4,7 @@ PropertyClient: PROPERTY_SOURCE=http → POST {PROPERTY_SERVICE_URL}/properties/
                 PROPERTY_SOURCE=seed → data/seed/generated/properties.json.
 UserClient:      USER_SERVICE_URL → POST /guests/get, else / on failure seed guests.json.
 AnalyticsClient: ANALYTICS_SERVICE_URL → GET /analytics/host/{host_id}; unavailable → None (views/saves null).
+AIClient:        AI_SERVICE_URL → GET /ai/guests/{guest_id}/summary (Role D); unset/unavailable → None.
 """
 from __future__ import annotations
 
@@ -157,4 +158,30 @@ class AnalyticsClient:
             return {"views": src.get("views"), "saves": src.get("saves")}
         except (httpx.HTTPError, ValueError) as exc:
             log.warning("analytics unavailable: %s", exc)
+            return None
+
+
+class AIClient:
+    """Per-guest recommendation summary from the AI service. Booking never reads the AI MongoDB directly."""
+
+    def __init__(self, settings: Settings):
+        self._s = settings
+        self._http = (httpx.Client(base_url=settings.ai_service_url, timeout=settings.http_timeout_s)
+                      if settings.ai_service_url else None)
+
+    def guest_summary(self, guest_id: str, days: int) -> dict[str, Any] | None:
+        if self._http is None:
+            return None
+        try:
+            r = self._http.get(f"/ai/guests/{guest_id}/summary", params={"days": days},
+                               headers={"Authorization": f"Bearer {service_jwt(self._s)}"})
+            if r.status_code != 200:
+                log.warning("ai summary unavailable: HTTP %s", r.status_code)
+                return None
+            body = r.json()
+            approvals = body.get("approvals") or {}
+            return {"average_match_score": body.get("average_match_score"),
+                    "recommendation_approvals": {k: int(approvals.get(k, 0)) for k in ("approved", "edited", "rejected")}}
+        except (httpx.HTTPError, ValueError, TypeError) as exc:
+            log.warning("ai service unavailable: %s", exc)
             return None

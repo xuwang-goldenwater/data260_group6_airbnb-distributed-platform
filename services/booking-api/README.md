@@ -88,6 +88,7 @@ it runs on its own for tests and demos. Use the same `JWT_SECRET` (and `JWT_ISSU
 | Property (A), `services/property`, port 8003 | `POST /properties/get` | `data/seed/generated/properties.json` | `PROPERTY_SOURCE=http`, `PROPERTY_SERVICE_URL=http://127.0.0.1:8003` |
 | User (A), `services/user`, port 8001 | `POST /guests/get` (saved-properties count) | seed `guests.json` | `USER_SERVICE_URL=http://127.0.0.1:8001` |
 | Analytics (C), `services/platform`, port 8006 | `GET /analytics/host/{host_id}` (views/saves) | `null` in the host dashboard | `ANALYTICS_SERVICE_URL=http://127.0.0.1:8006` |
+| AI (D), `services/ai`, port 8005 | `GET /ai/guests/{guest_id}/summary` (match score, approvals) | `null` in the guest dashboard | `AI_SERVICE_URL=http://127.0.0.1:8005` |
 
 Host property lists always come from the fixed 200-property seed pool.
 

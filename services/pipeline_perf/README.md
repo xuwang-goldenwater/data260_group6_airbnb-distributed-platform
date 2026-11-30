@@ -73,7 +73,7 @@ JMeter alternative to `load.py`: `jmeter -n -t services/pipeline_perf/pipeline.j
 - **K** makes the API reply immediately (202, low client latency), but the model is still the bottleneck. Completed throughput may stay close to B+S, and end-to-end latency includes the Kafka queue. Report it as measured.
 - **Other** shortens only the search step, so its gain is largest when parses are cached.
 
-Record the machine (CPU, RAM), `OLLAMA_NUM_PARALLEL` and the run date in the report. Run each configuration twice if time allows.
+Model calls use a 1800 s timeout (`PERF_MODEL_TIMEOUT_S`), not the agent's 120 s: with 100 queued requests on one local Ollama the last request waits several minutes, and a short timeout would cancel it (Ollama logs `stop: cancel task`) and count queueing as failure. Record the machine (CPU, RAM), `OLLAMA_NUM_PARALLEL` and the run date in the report. Run each configuration twice if time allows.
 
 ## Tests
 

@@ -39,6 +39,20 @@ semantic_cache = _load("perf_semantic_cache", "semantic_cache.py")
 TOPIC = "perf.search.requested"
 SEARCH_CACHE_KEY_PATTERN = "property-search:v1:*"     # Carol's Redis search cache keys (listings_core/search_cache.py)
 TRANSIENT = (urllib.error.URLError, TimeoutError, ConnectionError)
+# Under load every request queues behind the same local Ollama (about 3 s per parse). With 100
+# concurrent requests the last one waits ~5 minutes, so the agent's 120 s timeout would cancel
+# queued requests and count them as failures. The benchmark measures queueing, so it waits.
+MODEL_TIMEOUT_S = float(os.environ.get("PERF_MODEL_TIMEOUT_S", "1800"))
+
+
+def call_model(messages, timeout=None):
+    """Same request as parser.call_ollama (model, schema, temperature 0, seed 260), longer timeout."""
+    body = json.dumps({"model": agent_parser.MODEL, "messages": messages, "format": agent_parser.SCHEMA,
+                       "stream": False, "options": {"temperature": 0, "seed": 260}}).encode()
+    req = urllib.request.Request(f"{agent_parser.OLLAMA_URL}/api/chat", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout or MODEL_TIMEOUT_S) as resp:
+        return json.loads(resp.read())["message"]["content"]
 
 
 class ParseFailed(Exception):
@@ -83,7 +97,7 @@ class ParseCache:
 
 def parse_with_model(text, call=None):
     """Parser agent logic (validate, one retry with the errors). Returns (request, model_calls)."""
-    call = call or agent_parser.call_ollama
+    call = call or call_model
     messages = [{"role": "system", "content": agent_parser.SYSTEM_PROMPT},
                 {"role": "user", "content": f"Message: {text}"}]
     for attempt in (1, 2):

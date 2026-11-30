@@ -57,6 +57,20 @@ def host_revenue(conn, host_id: str, property_id: str | None, since: datetime) -
         return float(cur.fetchone()["s"])
 
 
+def host_average_nightly_price(conn, host_id: str, property_id: str | None, since: datetime) -> float | None:
+    """Mean nightly_price snapshot of confirmed/completed stays that changed status in the window, weighted by
+    nights (what guests actually paid per night). None when there are no such stays."""
+    clause, params = _host_filter(host_id, property_id)
+    with conn.cursor() as cur:
+        cur.execute("SELECT SUM(r.nightly_price * DATEDIFF(r.check_out, r.check_in)) AS paid, "
+                    "SUM(DATEDIFF(r.check_out, r.check_in)) AS nights FROM reservations r "
+                    f"WHERE {clause} AND r.status IN ('confirmed','completed') AND EXISTS ("
+                    "SELECT 1 FROM reservation_status_history h WHERE h.reservation_id = r.reservation_id "
+                    "AND h.to_status IN ('confirmed','completed') AND h.changed_datetime >= %s)", params + [since])
+        row = cur.fetchone()
+        return float(row["paid"]) / float(row["nights"]) if row["nights"] else None
+
+
 def booked_nights(conn, property_ids: Sequence[str], start: date, end_exclusive: date) -> int:
     if not property_ids:
         return 0

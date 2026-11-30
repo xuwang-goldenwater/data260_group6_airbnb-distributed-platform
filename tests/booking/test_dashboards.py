@@ -20,3 +20,73 @@ def test_dashboards(client, auth, worker, producer):
     assert r.status_code == 403
     r = client.post("/dashboards/guest", json={"days": 0}, headers=auth(GUEST, key=None))
     assert r.status_code == 400
+
+
+class FakeAI:
+    def __init__(self, summary):
+        self.summary, self.calls = summary, []
+
+    def guest_summary(self, guest_id, days):
+        self.calls.append((guest_id, days))
+        return self.summary
+
+
+def _guest_dash(client, auth, ai, days=30):
+    client.app.state.booking["svc"].ai = ai
+    return client.post("/dashboards/guest", json={"days": days}, headers=auth(GUEST, key=None))
+
+
+def test_guest_dashboard_ai_summary_available(client, auth):
+    ai = FakeAI({"average_match_score": 0.8125,
+                 "recommendation_approvals": {"approved": 2, "edited": 1, "rejected": 0}})
+    r = _guest_dash(client, auth, ai, days=14)
+    assert r.status_code == 200
+    g = r.json()
+    assert g["average_match_score"] == 0.8125
+    assert g["recommendation_approvals"] == {"approved": 2, "edited": 1, "rejected": 0}
+    assert g["sources"]["ai_summary"] == "ai-service" and ai.calls == [(GUEST, 14)]
+
+
+def test_guest_dashboard_ai_summary_unavailable_still_loads(client, auth, worker, producer):
+    held_booking(client, auth, worker, producer)
+    r = _guest_dash(client, auth, FakeAI(None))
+    assert r.status_code == 200
+    g = r.json()
+    assert g["average_match_score"] is None and g["recommendation_approvals"] is None
+    assert g["sources"]["ai_summary"] == "unavailable"
+    assert g["bookings_in_window"] == 1 and g["saved_properties_count"] == 3     # the rest still loads
+
+
+def test_guest_dashboard_ai_summary_empty(client, auth):
+    g = _guest_dash(client, auth, FakeAI({"average_match_score": None, "recommendation_approvals":
+                                          {"approved": 0, "edited": 0, "rejected": 0}})).json()
+    assert g["average_match_score"] is None
+    assert g["recommendation_approvals"] == {"approved": 0, "edited": 0, "rejected": 0}
+    assert g["sources"]["ai_summary"] == "ai-service"
+
+
+def test_ai_client_maps_the_ai_summary_and_handles_failures(settings):
+    import dataclasses
+
+    import httpx
+
+    from booking_core.clients import AIClient
+    assert AIClient(dataclasses.replace(settings, ai_service_url="")).guest_summary(GUEST, 30) is None
+    seen = {}
+
+    def handler(request):
+        seen["auth"], seen["url"] = request.headers["authorization"], str(request.url)
+        if GUEST in request.url.path:
+            return httpx.Response(200, json={"guest_id": GUEST, "window_days": 30, "recommendations": 3,
+                                             "average_match_score": 0.7, "pending_approval": 1,
+                                             "approvals": {"approved": 1, "edited": 1, "rejected": 0}})
+        return httpx.Response(503, json={"error": {"code": "DEPENDENCY_UNAVAILABLE"}})
+
+    c = AIClient(dataclasses.replace(settings, ai_service_url="http://ai.test"))
+    c._http = httpx.Client(base_url="http://ai.test", transport=httpx.MockTransport(handler))
+    assert c.guest_summary(GUEST, 30) == {"average_match_score": 0.7,
+                                          "recommendation_approvals": {"approved": 1, "edited": 1, "rejected": 0}}
+    assert seen["url"] == f"http://ai.test/ai/guests/{GUEST}/summary?days=30" and seen["auth"].startswith("Bearer ")
+    assert c.guest_summary("guest-down", 30) is None                     # AI returns 503
+    c._http = httpx.Client(base_url="http://127.0.0.1:9", timeout=0.2)    # nothing listening
+    assert c.guest_summary(GUEST, 30) is None

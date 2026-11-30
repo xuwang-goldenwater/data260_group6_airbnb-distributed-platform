@@ -192,7 +192,10 @@ async function refresh(flashId) {
       const d = await call("/dashboards/guest", { days: 30 });
       $("guestDash").innerHTML = stat("Bookings (30d)", d.bookings_in_window) + stat("Upcoming", d.upcoming.length)
         + stat("Spent", "$" + d.total_spent) + stat("Saved", d.saved_properties_count ?? "—")
-        + stat("Cancelled", d.status_summary.cancelled) + stat("Rejected", d.status_summary.rejected);
+        + stat("Cancelled", d.status_summary.cancelled) + stat("Rejected", d.status_summary.rejected)
+        + stat("Avg match score", d.average_match_score == null ? "—" : d.average_match_score.toFixed(2))
+        + stat("AI approved/edited/rejected", d.recommendation_approvals == null ? "n/a"
+          : d.recommendation_approvals.approved + "/" + d.recommendation_approvals.edited + "/" + d.recommendation_approvals.rejected);
       if (flashId && $("g-" + flashId)) $("g-" + flashId).classList.add("flash");
     } catch (e) { log(e.message, "err"); }
   } else {

@@ -535,11 +535,20 @@ Response `200`:
   "status_summary": {"requested": 0, "pending_host": 1, "confirmed": 1, "rejected": 0, "declined": 0, "cancelled": 1, "completed": 0},
   "upcoming": [{"reservation_id": "res-01JBOOK001", "property_id": "property-2001", "check_in": "2026-11-20", "status": "confirmed"}],
   "saved_properties_count": 3,
-  "total_spent": 485.0
+  "total_spent": 485.0,
+  "average_match_score": 0.8125,
+  "recommendation_approvals": {"approved": 2, "edited": 1, "rejected": 0},
+  "sources": {"saved_properties_count": "user-service", "ai_summary": "ai-service"}
 }
 ```
 
-`saved_properties_count` comes from the User service (`POST /guests/get`).
+| Field | Source |
+|---|---|
+| `bookings_in_window`, `status_summary`, `upcoming`, `total_spent` | Booking MySQL |
+| `saved_properties_count` | User service (A), `POST /guests/get` |
+| `average_match_score`, `recommendation_approvals` | AI service (D), `GET /ai/guests/{guest_id}/summary?days=` with a service JWT (`AI_SERVICE_URL`); Booking never reads the AI MongoDB |
+
+If the AI service is not configured or unreachable, `average_match_score` and `recommendation_approvals` are `null`, `sources.ai_summary` is `"unavailable"`, and the rest of the dashboard still loads. `average_match_score` is the mean `recommendation.score` of the guest's AI recommendations in the window (`null` if there are none); `recommendation_approvals` counts the guest's approve / edit / reject decisions.
 
 ### POST `/dashboards/host`
 
@@ -573,7 +582,7 @@ If Analytics is unavailable, `views` and `saves` are returned as `null` and the 
 **[impl] Window semantics.** Window = the last `days` days (UTC).
 - Guest: `bookings_in_window`, `status_summary` (current status) and `total_spent` (confirmed + completed) count reservations *created* in the window; `upcoming` = requested / pending_host / confirmed with `check_in ≥ today` (max 10).
 - Host: `requests`, `confirmed`, `declined` and `cancellations` count status-history transitions *that happened* in the window (cancellations split by `cancelled_by`); `revenue` = total price of reservations confirmed in the window that are still confirmed/completed; `occupancy_rate` = nights in `[today − days, today)` held by confirmed/completed stays ÷ (active properties × days); `median_response_minutes` = median time from `pending_host` to `confirmed`/`declined` for decisions in the window (`null` if none); `average_rating` = review-count-weighted mean of the host's property ratings. A `property_id` that is not the caller's → `403 NOT_PROPERTY_HOST`.
-- Both responses add an optional `sources` object saying where cross-service values came from (`seed`, `user-service`, `analytics-service`, `unavailable`). The host's property list comes from the seed pool until Role A exposes a "properties by host" endpoint.
+- Both responses add an optional `sources` object saying where cross-service values came from (`seed`, `user-service`, `analytics-service`, `ai-service`, `unavailable`). The host's property list comes from the seed pool until Role A exposes a "properties by host" endpoint.
 
 # Internal Service Interfaces
 

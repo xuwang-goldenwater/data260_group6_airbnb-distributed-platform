@@ -167,6 +167,9 @@ def create_app(settings: Settings | None = None, *, db: Database | None = None,
                             headers={"Idempotent-Replayed": "true"} if result.replayed else None)
 
     # ------------------------------------------------------------------------- bookings
+    # /bookings/request is the assignment's name (spec section 6); both names run the same handler, and a retry
+    # with the same Idempotency-Key replays the same answer whichever name is used.
+    @app.post("/bookings/request", status_code=202)
     @app.post("/bookings/create", status_code=202)
     def create_booking(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
                        idempotency_key: str | None = Header(None)):
@@ -185,6 +188,10 @@ def create_app(settings: Settings | None = None, *, db: Database | None = None,
     @app.post("/bookings/byHost")
     def by_host(body: Any = Depends(json_body), authorization: str | None = Header(None)):
         return svc().by_host(user(authorization), body)
+
+    @app.post("/bookings/byProperty")
+    def by_property(body: Any = Depends(json_body), authorization: str | None = Header(None)):
+        return svc().by_property(user(authorization), body)
 
     @app.post("/bookings/approve")
     def approve(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
@@ -205,6 +212,21 @@ def create_app(settings: Settings | None = None, *, db: Database | None = None,
     def calendar(body: Any = Depends(json_body), authorization: str | None = Header(None)):
         optional_user(settings, authorization)   # public read; a bad token is still rejected
         return svc().calendar(body)
+
+    # ------------------------------------------------------------------------- host availability blocks
+    @app.post("/availability/block", status_code=201)
+    def block_dates(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
+                    idempotency_key: str | None = Header(None)):
+        return respond(svc().block_dates(user(authorization), body, idempotency_key, _trace(request)))
+
+    @app.post("/availability/unblock")
+    def unblock_dates(request: Request, body: Any = Depends(json_body), authorization: str | None = Header(None),
+                      idempotency_key: str | None = Header(None)):
+        return respond(svc().unblock_dates(user(authorization), body, idempotency_key, _trace(request)))
+
+    @app.post("/availability/list")
+    def list_blocks(body: Any = Depends(json_body), authorization: str | None = Header(None)):
+        return svc().list_blocks(user(authorization), body)
 
     # ------------------------------------------------------------------------- dashboards
     @app.post("/dashboards/guest")

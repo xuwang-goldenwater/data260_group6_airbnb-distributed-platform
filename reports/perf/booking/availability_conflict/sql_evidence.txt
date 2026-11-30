@@ -1,0 +1,34 @@
+-- Who holds each night of the window
+mysql> SELECT night_date, source, IFNULL(reservation_id,'') AS reservation_id, IFNULL(block_id,'') AS block_id FROM availability_blocks WHERE property_id = 'property-2001' AND night_date IN ('2027-09-09','2027-09-10','2027-09-11','2027-09-12') ORDER BY night_date;
++------------+------------+----------------+--------------------------------+
+| night_date | source     | reservation_id | block_id                       |
++------------+------------+----------------+--------------------------------+
+| 2027-09-10 | host_block |                | blk-01M8HM7X379KDG23ACYWEJAE9P |
+| 2027-09-11 | host_block |                | blk-01M8HM7X379KDG23ACYWEJAE9P |
+| 2027-09-12 | host_block |                | blk-01M8HM7X3QS6V5XQ36DP9QZMNY |
++------------+------------+----------------+--------------------------------+
+
+-- Host blocks stored
+mysql> SELECT block_id, start_date, end_date, status, trace_id FROM host_blocks WHERE property_id = 'property-2001' AND start_date < '2027-09-13' AND end_date > '2027-09-09';
++--------------------------------+------------+------------+--------+-------------------------------+
+| block_id                       | start_date | end_date   | status | trace_id                      |
++--------------------------------+------------+------------+--------+-------------------------------+
+| blk-01M8HM7X379KDG23ACYWEJAE9P | 2027-09-10 | 2027-09-12 | active | tr-01M8HM7X2PFQXCK717TREN0EP2 |
+| blk-01M8HM7X3QS6V5XQ36DP9QZMNY | 2027-09-12 | 2027-09-13 | active | tr-01M8HM7X2PFQXCK717TREN0EP6 |
++--------------------------------+------------+------------+--------+-------------------------------+
+
+-- Booking outcomes
+mysql> SELECT status, IFNULL(status_reason,'') AS reason, COUNT(*) AS n FROM reservations WHERE reservation_id IN ('res-01M8HM7X3M3XEGCZEHYN0B5AXS','res-01M8HM7X38TH518YN5EN2Q1P64','res-01M8HM7X3M3XEGCZEHYN0B5AXR','res-01M8HM7X3NN4PBZ65J8WD0Z0DZ','res-01M8HM7X3NN4PBZ65J8WD0Z0E0','res-01M8HM7X2XQ3QGSZ1RHBACWKP0','res-01M8HM7X2ZCHE0ZA9WR5JCZBV5','res-01M8HM7X3KFGR18XK8C51DB24C','res-01M8HM7X3JZ75NTF4VAGJW3A9F','res-01M8HM7X3M3XEGCZEHYN0B5AXQ') GROUP BY status, status_reason;
++----------+-------------------+----+
+| status   | reason            | n  |
++----------+-------------------+----+
+| rejected | DATES_UNAVAILABLE | 10 |
++----------+-------------------+----+
+
+-- host_blocks rows written by rejected block requests
+mysql> SELECT COUNT(*) FROM host_blocks WHERE trace_id IN ('tr-01M8HM7X2PFQXCK717TREN0EP5','tr-01M8HM7X2QMWKFT847FSWZCW90','tr-01M8HM7X2QMWKFT847FSWZCW91','tr-01M8HM7X2PFQXCK717TREN0EP3');
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+

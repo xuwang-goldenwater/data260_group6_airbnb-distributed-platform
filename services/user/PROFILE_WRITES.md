@@ -122,5 +122,7 @@ profile/save smoke check, property.saved should show 2 queued and 2 published.
   same-state no-ops enqueue nothing. Response saved_datetime is null after unsave.
   Kafka remains at-least-once; Analytics must use the shared deduplication rules.
 
-Still separate work: guest/host creation, public registration/login, saved-list UI,
-property.viewed, review aggregation, Redis, and the frontend pages.
+Guest/Host creation is now documented in CREATION.md. View events, rating
+projection and Redis search caching are documented in ../property/VIEWS.md,
+RATINGS.md and CACHE.md. Public credential registration/login, saved-list UI and
+frontend pages remain separate work.

@@ -16,7 +16,7 @@ import signal
 import time
 
 from ai_core import agent_logic, envelope as env
-from ai_core.config import T_PARSED, T_REQUESTS, T_ROUND1, settings
+from ai_core.config import T_PARSED, T_REQUESTS, T_ROUND1, settings, reflect_enabled
 
 from .kafka_io import make_consumer, make_producer, publish, send_to_dlq
 
@@ -42,6 +42,8 @@ def main() -> None:
 
     s = settings()
     group = f"ai-agent-{args.agent}"
+    if args.agent != "parser":
+        log.info("reflection: %s (AGENT_REFLECT)", "on" if reflect_enabled() else "off")
     topics = [T_REQUESTS] if args.agent == "parser" else [T_PARSED, T_ROUND1]
     consumer = make_consumer(s, group, topics)
     producer = make_producer(s, group)

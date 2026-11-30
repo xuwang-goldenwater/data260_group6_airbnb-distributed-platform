@@ -74,6 +74,15 @@
   <section>
     <h2>Host requests</h2>
     <div class="overflow"><table id="hostTable"><thead><tr><th>Reservation</th><th>Guest</th><th>Dates</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+    <h2 style="margin-top:16px">Manage availability <span class="muted">(property above)</span></h2>
+    <div class="row">
+      <div><label>Block from</label><input id="bs" type="date"></div>
+      <div><label>Until (exclusive)</label><input id="be" type="date"></div>
+      <div><label>Reason</label><input id="br" placeholder="e.g. maintenance"></div>
+      <div><label>&nbsp;</label><button id="blockBtn" style="width:100%">Block dates</button></div>
+    </div>
+    <div id="blockResult" style="margin-top:6px"></div>
+    <div class="overflow"><table id="blockTable"><thead><tr><th>Block</th><th>Dates</th><th>Reason</th><th></th></tr></thead><tbody></tbody></table></div>
     <h2 style="margin-top:16px">Host dashboard</h2>
     <div id="hostDash" class="stats"></div>
   </section>
@@ -91,6 +100,7 @@ let ws = null, taken = new Set(), subscribed = null;
 function addDays(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 const today = new Date().toISOString().slice(0, 10);
 $("ci").value = addDays(today, 14); $("co").value = addDays(today, 16);
+$("bs").value = addDays(today, 30); $("be").value = addDays(today, 32);
 
 function log(line, cls) { const el = document.createElement("div"); if (cls) el.className = cls;
   el.textContent = new Date().toLocaleTimeString() + "  " + line; $("log").prepend(el); }
@@ -112,7 +122,7 @@ $("login").onclick = async () => {
 };
 $("token").onchange = start;
 
-function start() { connect(); refresh(); }
+function start() { connect(); refresh(); refreshBlocks(); }
 
 function connect() {
   if (ws) ws.close();
@@ -126,7 +136,9 @@ function connect() {
       const p = ev.payload; log(`booking.updated ${p.reservation_id}: ${p.from_status} → ${p.to_status}${p.reason ? " (" + p.reason + ")" : ""}`);
       refresh(p.reservation_id);
     } else if (ev.event_type === "property.availability.updated") {
-      const p = ev.payload; log(`availability ${p.property_id}: ${p.change} ${p.nights.join(", ")}`);
+      const p = ev.payload, ms = Date.now() - Date.parse(ev.timestamp);   // event created → pushed to this browser
+      log(`availability ${p.property_id}: ${p.change} ${p.nights.join(", ")}${p.source === "host_block" ? " (host block)" : ""} · pushed in ${ms} ms`);
+      if (isHost()) refreshBlocks();
       p.nights.forEach((n) => p.change === "held" ? taken.add(n) : taken.delete(n)); renderNights(true);
     } else { log(JSON.stringify(ev)); }
   };
@@ -198,9 +210,37 @@ async function refresh(flashId) {
     } catch (e) { log(e.message, "err"); }
   }
 }
+$("blockBtn").onclick = async () => {
+  try {
+    const b = await call("/availability/block", { property_id: $("pid").value.trim(), start_date: $("bs").value,
+      end_date: $("be").value, reason: $("br").value || null }, true);
+    $("blockResult").innerHTML = `<span class="okc">Blocked ${b.nights} night(s)</span> ${b.block_id}`;
+    log(`201 block ${b.block_id} ${b.start_date} → ${b.end_date} trace ${b.trace_id}`); refreshBlocks();
+  } catch (e) { $("blockResult").innerHTML = `<span class="err">${e.message}</span>`; }
+};
+
+async function refreshBlocks() {
+  if (!$("token").value || !isHost()) return;
+  try {
+    const r = await call("/availability/list", { property_id: $("pid").value.trim() });
+    $("blockTable").querySelector("tbody").innerHTML = r.items.map((b) => `<tr>
+      <td>${b.block_id.slice(0, 14)}…</td><td>${b.start_date} → ${b.end_date}</td><td>${b.reason || ""}</td>
+      <td><button class="ghost" data-release="${b.block_id}" data-version="${b.version}">Release</button></td></tr>`).join("");
+  } catch (e) { $("blockTable").querySelector("tbody").innerHTML = `<tr><td colspan="4" class="muted">${e.message}</td></tr>`; }
+}
+$("pid").addEventListener("change", refreshBlocks);
+
 function stat(k, v) { return `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`; }
 
 document.addEventListener("click", async (e) => {
+  if (e.target.dataset.release) {
+    const t = e.target;
+    try {
+      const b = await call("/availability/unblock", { block_id: t.dataset.release, expected_version: Number(t.dataset.version) }, true);
+      log(`released ${b.block_id} v${b.version}`); refreshBlocks();
+    } catch (err) { log(err.message, "err"); }
+    return;
+  }
   const t = e.target, rid = t.dataset.approve || t.dataset.decline || t.dataset.cancel; if (!rid) return;
   const action = t.dataset.approve ? "approve" : t.dataset.decline ? "decline" : "cancel";
   try {

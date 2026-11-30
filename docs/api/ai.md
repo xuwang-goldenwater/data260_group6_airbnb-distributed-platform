@@ -166,6 +166,30 @@ Records a human rejection.
 
 Only an authenticated human can approve, edit, or reject. The service takes the reviewer identity and role from the validated JWT subject and never trusts a `reviewer_id` from the request body. An agent attempting an approval action receives `403`; a second decision receives `409`. The project may allow the authenticated guest or host to make the decision, but the identity always comes from authentication.
 
+### GET `/ai/guests/{guest_id}/summary?days=30`
+
+Read-only summary of one guest's AI recommendations, used by the Booking guest dashboard (§8 "average match score, and recommendation approvals"). Booking calls this endpoint with a service token instead of reading the AI MongoDB.
+
+Access: the guest themself (token `sub` = `guest_id`), or a `service` / `admin` token. Any other caller receives `403 FORBIDDEN`; no token receives `401`. `days` is 1–365 (default 30).
+
+```json
+{
+  "guest_id": "guest-1001",
+  "window_days": 30,
+  "recommendations": 4,
+  "average_match_score": 0.675,
+  "approvals": {"approved": 1, "edited": 1, "rejected": 1},
+  "pending_approval": 1
+}
+```
+
+- The window covers tasks (`ai_tasks.guest_id`) created in the last `days` days.
+- `recommendations` counts results that produced a recommendation; a `failed` debate is not counted.
+- `average_match_score` is the mean `recommendation.score` over those results, or `null` if there are none.
+- `approvals` counts human decisions (`ai_approvals.decision`) by type.
+- `pending_approval` counts results still in `awaiting_approval`.
+- If MongoDB is unavailable, the endpoint returns `503 DEPENDENCY_UNAVAILABLE`.
+
 ## Kafka Topics and Direction
 
 | Topic | Producer | Consumer | Key | Purpose |

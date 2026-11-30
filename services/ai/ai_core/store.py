@@ -24,6 +24,7 @@ class Store(Protocol):
     def get_approval(self, trace_id: str) -> dict[str, Any] | None: ...
     def mark_approval_published(self, trace_id: str) -> None: ...
     def set_result_decision(self, trace_id: str, status: str, decision: dict[str, Any]) -> None: ...
+    def guest_records(self, guest_id: str, since_iso: str) -> dict[str, list[dict[str, Any]]]: ...
 
 
 class MemoryStore:
@@ -78,6 +79,14 @@ class MemoryStore:
         self.results[trace_id]["status"] = status
         self.results[trace_id]["human_decision"] = copy.deepcopy(decision)
 
+    def guest_records(self, guest_id, since_iso):
+        """One guest's tasks created at/after since_iso, with their results and approvals (read-only)."""
+        ids = {t["task_id"] for t in self.tasks.values()
+               if t["guest_id"] == guest_id and t["created_at"] >= since_iso}
+        return {"tasks": [copy.deepcopy(self.tasks[i]) for i in ids],
+                "results": [copy.deepcopy(self.results[i]) for i in ids if i in self.results],
+                "approvals": [copy.deepcopy(self.approvals[i]) for i in ids if i in self.approvals]}
+
 
 class MongoStore:
     """Collections: ai_tasks, ai_debates, ai_events, ai_results, ai_approvals (database from MONGO_DB)."""
@@ -86,6 +95,7 @@ class MongoStore:
         from pymongo import ASCENDING, MongoClient
         self._db = MongoClient(uri, serverSelectionTimeoutMS=3000)[db_name]
         self._db.ai_tasks.create_index("task_id", unique=True)
+        self._db.ai_tasks.create_index([("guest_id", ASCENDING), ("created_at", ASCENDING)])
         self._db.ai_debates.create_index("trace_id", unique=True)
         self._db.ai_debates.create_index("phase")
         self._db.ai_events.create_index([("trace_id", ASCENDING), ("timestamp", ASCENDING)])
@@ -140,6 +150,16 @@ class MongoStore:
 
     def mark_approval_published(self, trace_id):
         self._db.ai_approvals.update_one({"trace_id": trace_id}, {"$set": {"published": True}})
+
+    def guest_records(self, guest_id, since_iso):
+        tasks = [self._clean(t) for t in self._db.ai_tasks.find(
+            {"guest_id": guest_id, "created_at": {"$gte": since_iso}}, {"task_id": 1, "guest_id": 1, "created_at": 1})]
+        ids = [t["task_id"] for t in tasks]
+        results = [self._clean(r) for r in self._db.ai_results.find(
+            {"trace_id": {"$in": ids}}, {"trace_id": 1, "status": 1, "recommendation.score": 1})]
+        approvals = [self._clean(a) for a in self._db.ai_approvals.find(
+            {"trace_id": {"$in": ids}}, {"trace_id": 1, "decision": 1})]
+        return {"tasks": tasks, "results": results, "approvals": approvals}
 
     def set_result_decision(self, trace_id, status, decision):
         self._db.ai_results.update_one({"trace_id": trace_id},

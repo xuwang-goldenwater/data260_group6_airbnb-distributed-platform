@@ -77,6 +77,7 @@ python3 scripts/import_user_property_seed.py --verify-only  # users/properties (
 | Booking API (B) | `make booking-api` | :8002/docs, UI at :8002/ui |
 | Booking worker (B) | `make booking-worker` (start 2 with different `WORKER_ID`) | |
 | Review (E) | `cd services/review && uvicorn review_api.app:app --port 8004` | :8004/reviews/ui, :8004/docs |
+| User/Property client (A) | `services/user/.venv/bin/python frontend/user-property/server.py` (needs User 8001 and Property 8003) | :8007 |
 | Platform (C) | `make platform-api` and `make platform-worker` | :8006/platform |
 | AI (D) | `PYTHONPATH=services/ai uvicorn ai_api.app:app --port 8005`, plus `python -m ai_workers.chair_worker` and `python -m ai_workers.agent_worker <parser\|matching\|risk\|fairness>` | :8005/ai/panel, :8005/ai/dashboard |
 

@@ -1,0 +1,36 @@
+{
+  "run_id": "BS-3",
+  "config": "B+S",
+  "accepted": 200,
+  "completed": 200,
+  "failed": 0,
+  "pending": 0,
+  "window_s": 1036.82,
+  "completed_per_s": 0.193,
+  "e2e_mean_ms": 310598.3,
+  "e2e_p50_ms": 262287.9,
+  "e2e_p95_ms": 784934.0,
+  "e2e_p99_ms": 794537.9,
+  "error_rate": 0.0,
+  "model_calls": 130,
+  "parse_cache": {
+    "exact": 52,
+    "miss": 130,
+    "semantic": 18
+  },
+  "parse_cache_hit_rate": 0.35,
+  "search_cache": {
+    "BYPASS": 200
+  },
+  "failure_reasons": {},
+  "client_requests": 200,
+  "client_http_errors": 0,
+  "client_status_counts": {
+    "200": 200
+  },
+  "missing": 0,
+  "client_http_p50_ms": 262371.5,
+  "client_http_p95_ms": 784953.3,
+  "status": "COMPLETE",
+  "problems": []
+}

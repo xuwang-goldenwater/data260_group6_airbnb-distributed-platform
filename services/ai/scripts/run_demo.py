@@ -5,6 +5,7 @@
     python services/ai/scripts/run_demo.py invalid-output --launch      # task 5.4 (harness)
     python services/ai/scripts/run_demo.py latency        --launch      # task 5.4 (p50 / p95)
     python services/ai/scripts/run_demo.py all-requests   --launch      # all 50 benchmark requests
+    python services/ai/scripts/run_demo.py timings        --launch      # section 9 AI timing breakdown
 
 Add --reflect to any scenario to run the agents with AGENT_REFLECT=on (Role E's reflection, 7.5.3).
 Results are then compared with the *_reflect benchmark runs and written to <scenario>_reflect.json.
@@ -19,6 +20,7 @@ Each run writes reports/perf/ai/<scenario>.json and exits 1 if an expectation fa
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import os
 import statistics
@@ -138,6 +140,63 @@ def run_one(api: str, token: str, request_id: str, config: str, wait_s: float) -
     return {"request_id": request_id, "task_id": tid, "status": "no result", "task": task}
 
 
+def _epoch(ts: str) -> float:
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
+
+
+def run_traced(api: str, token: str, request_id: str, config: str, wait_s: float) -> dict:
+    """One request watched the way the guest's screen sees it: POST, then the WebSocket stream.
+
+    All processes run on this machine, so the envelope timestamps (set by whichever service built
+    the event) and this client's clock are the same clock. t0 = just before the POST."""
+    from websockets.sync.client import connect
+    from websockets.exceptions import ConnectionClosed
+    h = {"Authorization": f"Bearer {token}"}
+    t0 = time.time()
+    r = httpx.post(f"{api}/ai/requests", headers=h,
+                   json={"request_text": BENCH[request_id]["request_text"], "evaluation_config": config})
+    r.raise_for_status()
+    tid = r.json()["task_id"]
+    accepted = time.time() - t0
+    got = []                                               # (time received, event)
+    ws_url = api.replace("http", "ws", 1) + f"/ai/tasks/{tid}/stream?token={token}"
+    with connect(ws_url, open_timeout=10) as ws:
+        connected = time.time()
+        try:
+            while time.time() - t0 < wait_s:
+                ev = json.loads(ws.recv(timeout=wait_s))
+                got.append((time.time(), ev))
+                if ev["event_type"] == "ai.results":
+                    break
+        except (ConnectionClosed, TimeoutError):
+            pass
+    by_type = {}
+    for _, ev in got:
+        by_type.setdefault(ev["event_type"], []).append(_epoch(ev["timestamp"]))
+    since = lambda t: round(t - t0, 3)                     # noqa: E731
+    # delivery = received by the client - created by the producer; only events created after the
+    # socket opened (earlier ones are a replay, not a live delivery)
+    delivery = [round(recv - _epoch(ev["timestamp"]), 3) for recv, ev in got
+                if ev["event_type"] != "ai.agent_timeout" and _epoch(ev["timestamp"]) >= connected]
+    result = httpx.get(f"{api}/ai/results/{tid}", headers=h)
+    body = result.json() if result.status_code == 200 else {}
+    return {
+        "request_id": request_id, "task_id": tid, "status": body.get("status", "no result"),
+        "recommendation": (body.get("recommendation") or {}).get("property_id"),
+        "method": (body.get("adjudication") or {}).get("method"),
+        "explanation_source": (body.get("explanation") or {}).get("source"),
+        "limitations": body.get("limitations", []),
+        "accepted_s": round(accepted, 3),
+        "parsed_s": since(min(by_type["ai.parsed"])) if "ai.parsed" in by_type else None,
+        "first_agent_update_s": since(min(by_type["debate.round.0"])) if "debate.round.0" in by_type else None,
+        "challenge_s": since(min(by_type["debate.round.1"])) if "debate.round.1" in by_type else None,
+        "verdict_s": since(min(by_type["ai.results"])) if "ai.results" in by_type else None,
+        "end_to_end_s": round(got[-1][0] - t0, 3) if got and got[-1][1]["event_type"] == "ai.results" else None,
+        "ws_delivery_s": delivery,
+        "chair_timings_s": body.get("timings_s", {}),
+    }
+
+
 def offline(request_id: str, config: str) -> dict:
     """The offline decision for this request, with reflection when AGENT_REFLECT is on.
     Same as benchmarks/run_debate.py: an agent whose reflection rejects its ranking is left out."""
@@ -160,6 +219,21 @@ def benchmark_trace(request_id: str, config: str) -> dict | None:
     return None
 
 
+def timing_summary(runs) -> dict:
+    """Section 9 AI timing breakdown, all measured from the guest's POST (t0)."""
+    def stats(xs):
+        xs = [x for x in xs if x is not None]
+        return {"n": len(xs), "p50": pct(xs, 50), "p95": pct(xs, 95), "max": max(xs) if xs else None}
+    return {
+        "request_accepted": stats(r["accepted_s"] for r in runs),
+        "first_agent_update": stats(r["first_agent_update_s"] for r in runs),
+        "challenge": stats(r["challenge_s"] for r in runs),           # only debates that had a Round 1
+        "verdict": stats(r["verdict_s"] for r in runs),
+        "verdict_on_screen": stats(r["end_to_end_s"] for r in runs),
+        "ws_delivery": stats([d for r in runs for d in r["ws_delivery_s"]]),
+    }
+
+
 def pct(values, q):
     v = sorted(values)
     return round(v[min(len(v) - 1, max(0, round(q / 100 * len(v) + 0.5) - 1))], 3) if v else None
@@ -169,7 +243,9 @@ def pct(values, q):
 def scenario_runs(args, token):
     ids = {"three-debates": ["R07", "R35", "R45"], "agent-timeout": ["R07"], "invalid-output": ["R13"],
            "latency": [f"R{n:02d}" for n in range(1, args.n + 1)],
-           "all-requests": sorted(BENCH)}[args.scenario]
+           "all-requests": sorted(BENCH), "timings": sorted(BENCH)[:args.n]}[args.scenario]
+    if args.scenario == "timings":
+        return [run_traced(args.api, token, rid, args.config, args.wait_s) for rid in ids]
     if args.scenario in ("latency", "all-requests"):   # one after another: measures latency, not queueing
         return [run_one(args.api, token, rid, args.config, args.wait_s) for rid in ids]
     with ThreadPoolExecutor(max_workers=len(ids)) as pool:      # all at once: interleaved on Kafka
@@ -197,6 +273,9 @@ def check(scenario, runs, config, round_timeout_s):
                 r["matches_benchmark"] = same[-1]
         ok(f"live final_ranking == committed benchmark run on {sum(same)}/{len(same)} requests",
            same and all(same))
+    if scenario == "timings":
+        ok("every request reached a verdict", all(r["verdict_s"] is not None for r in runs))
+        ok("the WebSocket delivered ai.results for every request", all(r["end_to_end_s"] is not None for r in runs))
     if scenario == "agent-timeout":
         r = runs[0]
         ok("partial result marked with the missing agent", "fairness timed out in round 0" in r.get("limitations", []))
@@ -211,7 +290,7 @@ def check(scenario, runs, config, round_timeout_s):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "latency", "all-requests"])
+    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "latency", "all-requests", "timings"])
     ap.add_argument("--reflect", action="store_true", help="agents run reflection (AGENT_REFLECT=on)")
     ap.add_argument("--launch", action="store_true", help="start API + Chair + agents for this run")
     ap.add_argument("--port", type=int, default=8005)
@@ -247,6 +326,10 @@ def main() -> None:
                       "mean": round(statistics.mean(e2e), 3) if e2e else None},
         "checks": checks, "runs": runs,
     }
+    if args.scenario == "timings":
+        report["timings_s"] = timing_summary(runs)
+        report["stream_poll_s"] = float(os.environ.get("AI_STREAM_POLL_S", "0.5"))
+        report["explain_mode"] = os.environ.get("AI_EXPLAIN_MODE", "llm")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{args.scenario}{'_reflect' if reflect_enabled() else ''}.json"
     out.write_text(json.dumps(report, indent=2))
@@ -257,6 +340,8 @@ def main() -> None:
         for lim in r.get("limitations", []):
             print(f"    limitation: {lim}")
     print(f"latency p50={report['latency_s']['p50']}s p95={report['latency_s']['p95']}s (n={len(e2e)})")
+    for name, t in report.get("timings_s", {}).items():
+        print(f"  {name:22s} n={t['n']:3d}  p50={t['p50']}s  p95={t['p95']}s  max={t['max']}s")
     for c in checks:
         print(("PASS " if c["passed"] else "FAIL ") + c["check"])
     print(f"evidence: {out.relative_to(REPO)}")

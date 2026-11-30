@@ -65,6 +65,19 @@ python services/ai/scripts/dev_token.py guest-demo guest      # paste into the p
 open http://localhost:8005/ai/panel
 ```
 
+### AI timing breakdown (section 9)
+
+```bash
+make -C services/ai timings      # 50 requests, one at a time, each watched through the WebSocket
+```
+
+Writes `reports/perf/ai/timings.json`. Every time is measured from the guest's POST:
+`first_agent_update` (first `debate.round.0`), `challenge` (`debate.round.1`, only debates that had
+one), `verdict` (`ai.results` published) and `verdict_on_screen` (`ai.results` received on the
+WebSocket). `ws_delivery` is received-by-client minus created-by-producer for every live event.
+The stream checks MongoDB every `AI_STREAM_POLL_S` seconds (default 0.5), which is most of that
+delivery time; `AI_EXPLAIN_MODE=template` removes the LLM explanation (up to 5 s) from `verdict`.
+
 ### Reflection in the live agents (`AGENT_REFLECT`, default off)
 
 `AGENT_REFLECT=on` makes Matching, Risk and Fairness run Role E's reflection step

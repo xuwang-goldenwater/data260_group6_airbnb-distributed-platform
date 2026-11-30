@@ -82,12 +82,17 @@ def main():
     if any(r["status"] == 202 for r in rows):                      # Kafka: wait for the queue to drain
         deadline = time.time() + args.drain_timeout
         while time.time() < deadline:
-            with urllib.request.urlopen(f"{args.url}/perf/progress?run_id={args.run_id}", timeout=10) as r:
-                p = json.loads(r.read())
+            try:                                      # a busy machine may answer slowly: keep waiting
+                with urllib.request.urlopen(f"{args.url}/perf/progress?run_id={args.run_id}", timeout=60) as r:
+                    p = json.loads(r.read())
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                print(f"  progress check failed ({e}); retrying", flush=True)
+                time.sleep(10)
+                continue
             print(f"  completed {p['completed']} failed {p['failed']} pending {p['pending']}", flush=True)
             if p["pending"] == 0:
                 break
-            time.sleep(5)
+            time.sleep(10)
     print(f"client log: {out / 'client.csv'}\nnext: python services/pipeline_perf/report.py {args.run_id}")
 
 

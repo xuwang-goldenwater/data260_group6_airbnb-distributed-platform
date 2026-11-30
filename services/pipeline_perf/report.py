@@ -85,7 +85,7 @@ def summarize(run_id, docs, client_rows=None):
          "model_calls": sum(d.get("model_calls", 0) for d in done),
          "parse_cache": parse, "parse_cache_hit_rate": round(hits / len(done), 3) if done else None,
          "search_cache": count("search_cache"),
-         "failure_reasons": sorted({d.get("error", "")[:60] for d in failed})}
+         "failure_reasons": dict(__import__("collections").Counter(d.get("error", "")[:120] for d in failed).most_common(5))}
     if client_rows:
         http = [float(r["elapsed_ms"]) for r in client_rows]
         statuses = {}

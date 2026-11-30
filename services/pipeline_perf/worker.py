@@ -21,6 +21,7 @@ from core import TOPIC, TRANSIENT, MongoStore, ParseCache, Pipeline, run_and_rec
 from kafka_io import BOOTSTRAP, Publisher, ensure_topics, shared  # noqa: E402
 
 GROUP = "perf-pipeline"
+LAST_ERROR = {}          # request_id -> last transient error, so a DLQ'd request records the real cause
 log = logging.getLogger("pipeline-worker")
 
 
@@ -32,18 +33,25 @@ def make_handler(pipeline, store):
         if store.is_done(p["run_id"], p["request_id"]):
             return "duplicate"
         # transient errors propagate -> shared retry 0.2/1/5 s -> platform.dlq (recorded by record_dlq)
-        out = run_and_record(pipeline, store, p["run_id"], p["request_id"], p["text"])
+        try:
+            out = run_and_record(pipeline, store, p["run_id"], p["request_id"], p["text"])
+        except TRANSIENT as e:
+            LAST_ERROR[p["request_id"]] = f"{type(e).__name__}: {e}"[:200]
+            raise
+        LAST_ERROR.pop(p["request_id"], None)
         return "done" if out is not None else "failed"
     return handle
 
 
-def record_dlq(store, value, reason="DLQ: retries exhausted or invalid record"):
+def record_dlq(store, value, reason=None):
     """A record sent to platform.dlq must not leave its request pending: mark it failed if it can be identified."""
     try:
         p = json.loads(value)["payload"]
         run_id, request_id = p["run_id"], p["request_id"]
     except Exception:                                             # noqa: BLE001 - unidentifiable: nothing to mark
         return False
+    cause = LAST_ERROR.pop(request_id, None)
+    reason = reason or (f"DLQ after retries: {cause}" if cause else "DLQ: invalid record")
     return store.finish(run_id, request_id, "failed", {"error": reason}, time.time())
 
 

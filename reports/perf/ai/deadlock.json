@@ -1,0 +1,138 @@
+{
+  "scenario": "deadlock",
+  "config": "full_debate",
+  "round_timeout_s": 10.0,
+  "agent_reflect": false,
+  "generated_at": "2026-12-06T05:40:36Z",
+  "wall_clock_s": 0.293,
+  "latency_s": {
+    "n": 1,
+    "p50": 0.293,
+    "p95": 0.293,
+    "max": 0.293,
+    "mean": 0.293
+  },
+  "checks": [
+    {
+      "check": "every request produced a result",
+      "passed": true
+    },
+    {
+      "check": "one result per trace_id (no mixing)",
+      "passed": true
+    },
+    {
+      "check": "votes are one each plus one abstention",
+      "passed": true
+    },
+    {
+      "check": "both candidates are safe (no safety override)",
+      "passed": true
+    },
+    {
+      "check": "the Chair recorded a deadlock",
+      "passed": true
+    },
+    {
+      "check": "a documented tie-break rule was applied",
+      "passed": true
+    },
+    {
+      "check": "the winner is one of the two candidates",
+      "passed": true
+    },
+    {
+      "check": "the losing vote is kept as dissent",
+      "passed": true
+    },
+    {
+      "check": "same decision as the offline rule with the same abstention",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "request_id": "R07",
+      "task_id": "tr-2954e06c8c9d42b4a8f3",
+      "end_to_end_s": 0.293,
+      "status": "awaiting_approval",
+      "recommendation": "property-2175",
+      "final_ranking": [
+        "property-2175",
+        "property-2155",
+        "property-2075",
+        "property-2095",
+        "property-2183",
+        "property-2019",
+        "property-2063",
+        "property-2091",
+        "property-2119",
+        "property-2123"
+      ],
+      "method": "rule_forced",
+      "adjudication": {
+        "method": "rule_forced",
+        "deadlock": true,
+        "decision_rule": "safety_then_majority",
+        "tie_break_applied": "lower_risk_penalty",
+        "risk_penalty": {
+          "property-2155": 0.06,
+          "property-2175": 0.02
+        }
+      },
+      "round1": {
+        "original_property_id": "property-2155",
+        "challenger_property_id": "property-2175",
+        "trigger": "risk_disagrees"
+      },
+      "votes": [
+        {
+          "choice": "abstain",
+          "property_id": null,
+          "reason": "abstain: no preference between the two (forced by --abstain for the deadlock demo)",
+          "evidence_ids": [],
+          "agent_id": "fairness"
+        },
+        {
+          "choice": "keep_original",
+          "property_id": "property-2155",
+          "reason": "I scored property-2155 0.690 vs property-2175 0.682",
+          "evidence_ids": [
+            "round0:matching"
+          ],
+          "agent_id": "matching"
+        },
+        {
+          "choice": "switch_to_challenger",
+          "property_id": "property-2175",
+          "reason": "I scored property-2175 0.668 vs property-2155 0.649",
+          "evidence_ids": [
+            "round0:risk"
+          ],
+          "agent_id": "risk"
+        }
+      ],
+      "vote_summary": {
+        "keep_original": 1,
+        "switch_to_challenger": 1,
+        "abstain": 1
+      },
+      "dissent": [
+        {
+          "agent_id": "matching",
+          "reason": "I scored property-2155 0.690 vs property-2175 0.682"
+        }
+      ],
+      "limitations": [
+        "explanation_fallback"
+      ],
+      "explanation_source": "template_fallback",
+      "chair_timings_s": {
+        "round0_closed": 0.012,
+        "round2_closed": 0.028,
+        "explained": 0.029,
+        "done": 0.029
+      }
+    }
+  ]
+}

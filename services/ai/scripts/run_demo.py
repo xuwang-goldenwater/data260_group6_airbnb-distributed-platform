@@ -3,6 +3,7 @@
     python services/ai/scripts/run_demo.py three-debates  --launch      # task 4.8
     python services/ai/scripts/run_demo.py agent-timeout  --launch      # task 4.7
     python services/ai/scripts/run_demo.py invalid-output --launch      # task 5.4 (harness)
+    python services/ai/scripts/run_demo.py deadlock       --launch      # task 7.3.3 (1-1 vote + abstention)
     python services/ai/scripts/run_demo.py latency        --launch      # task 5.4 (p50 / p95)
     python services/ai/scripts/run_demo.py all-requests   --launch      # all 50 benchmark requests
     python services/ai/scripts/run_demo.py timings        --launch      # section 9 AI timing breakdown
@@ -66,6 +67,8 @@ def launch(scenario: str, port: int, timeout_s: float) -> list[subprocess.Popen]
         fairness += ["--delay-s", str(timeout_s + 5)]
     if scenario == "invalid-output":
         fairness += ["--corrupt"]
+    if scenario == "deadlock":
+        fairness += ["--abstain"]
     cmds = [[sys.executable, "-m", "uvicorn", "ai_api.app:app", "--port", str(port), "--log-level", "warning"],
             [sys.executable, "-m", "ai_workers.chair_worker"]]
     cmds += [[sys.executable, "-m", "ai_workers.agent_worker", *a] for a in (["parser"], ["matching"], ["risk"], fairness)]
@@ -132,6 +135,12 @@ def run_one(api: str, token: str, request_id: str, config: str, wait_s: float) -
                     "recommendation": (body.get("recommendation") or {}).get("property_id"),
                     "final_ranking": body.get("final_ranking"),
                     "method": (body.get("adjudication") or {}).get("method"),
+                    "adjudication": body.get("adjudication"),
+                    "round1": {k: (body.get("round1") or {}).get(k)
+                               for k in ("original_property_id", "challenger_property_id", "trigger")},
+                    "votes": body.get("votes", []),
+                    "vote_summary": body.get("vote_summary"),
+                    "dissent": body.get("dissent", []),
                     "limitations": body.get("limitations", []),
                     "explanation_source": (body.get("explanation") or {}).get("source"),
                     "chair_timings_s": body.get("timings_s", {})}
@@ -241,7 +250,7 @@ def pct(values, q):
 
 # ------------------------------------------------------------------ scenarios
 def scenario_runs(args, token):
-    ids = {"three-debates": ["R07", "R35", "R45"], "agent-timeout": ["R07"], "invalid-output": ["R13"],
+    ids = {"three-debates": ["R07", "R35", "R45"], "agent-timeout": ["R07"], "invalid-output": ["R13"], "deadlock": ["R07"],
            "latency": [f"R{n:02d}" for n in range(1, args.n + 1)],
            "all-requests": sorted(BENCH), "timings": sorted(BENCH)[:args.n]}[args.scenario]
     if args.scenario == "timings":
@@ -250,6 +259,19 @@ def scenario_runs(args, token):
         return [run_one(args.api, token, rid, args.config, args.wait_s) for rid in ids]
     with ThreadPoolExecutor(max_workers=len(ids)) as pool:      # all at once: interleaved on Kafka
         return list(pool.map(lambda rid: run_one(args.api, token, rid, args.config, args.wait_s), ids))
+
+
+def deadlock_offline(request_id, config):
+    """The offline Chair rule with Fairness abstaining, for the deadlock check."""
+    q = BENCH[request_id]["expected_parse"]
+    agents = ["matching", "risk", "fairness"]
+    round0 = {a: round0_payload(a, q) for a in agents}
+    r1 = chair_rules.round1(round0, config)
+    votes = [chair_rules.vote(a, round0[a], r1["original_property_id"], r1["challenger_property_id"])
+             for a in ("matching", "risk")]
+    votes.append({"agent_id": "fairness", "choice": "abstain", "property_id": None, "reason": "abstain"})
+    winner, adj = chair_rules.adjudicate(round0, r1, votes)
+    return {"recommendation": winner, "adjudication": adj}
 
 
 def check(scenario, runs, config, round_timeout_s):
@@ -285,12 +307,30 @@ def check(scenario, runs, config, round_timeout_s):
         ok("invalid fairness output rejected by the harness",
            any(lim.startswith("fairness output rejected in round 0") for lim in runs[0].get("limitations", [])))
         ok("a recommendation was still made from the valid agents", runs[0].get("recommendation") is not None)
+    if scenario == "deadlock":
+        r = runs[0]
+        adj = r.get("adjudication") or {}
+        options = [r["round1"]["original_property_id"], r["round1"]["challenger_property_id"]]
+        ok("votes are one each plus one abstention", r.get("vote_summary") ==
+           {"keep_original": 1, "switch_to_challenger": 1, "abstain": 1})
+        ok("both candidates are safe (no safety override)", adj.get("tie_break_applied") != "safety_gate")
+        ok("the Chair recorded a deadlock", adj.get("deadlock") is True)
+        ok("a documented tie-break rule was applied",
+           adj.get("tie_break_applied") in ("lower_risk_penalty", "higher_matching_score", "keep_original"))
+        ok("the winner is one of the two candidates", r.get("recommendation") in options)
+        ok("the losing vote is kept as dissent",
+           any(v.get("property_id") not in (r.get("recommendation"), None) for v in r.get("votes", []))
+           and len(r.get("dissent", [])) == 1)
+        exp = deadlock_offline(r["request_id"], config)
+        ok("same decision as the offline rule with the same abstention",
+           r.get("recommendation") == exp["recommendation"] and adj.get("tie_break_applied") ==
+           exp["adjudication"]["tie_break_applied"])
     return checks
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "latency", "all-requests", "timings"])
+    ap.add_argument("scenario", choices=["three-debates", "agent-timeout", "invalid-output", "deadlock", "latency", "all-requests", "timings"])
     ap.add_argument("--reflect", action="store_true", help="agents run reflection (AGENT_REFLECT=on)")
     ap.add_argument("--launch", action="store_true", help="start API + Chair + agents for this run")
     ap.add_argument("--port", type=int, default=8005)

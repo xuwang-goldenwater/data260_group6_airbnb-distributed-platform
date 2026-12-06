@@ -246,3 +246,36 @@ def test_llm_text_that_forgets_the_alternative_gets_it_appended(monkeypatch):
     monkeypatch.setattr(explanation.urllib.request, "urlopen", lambda req, timeout: Resp())
     out = explanation.ollama_explainer("http://x", "m", 1)(ctx)
     assert out["source"] == "llm" and "property-2041" in out["text"]
+
+
+# ---------------------------------------------------------------- deadlock (task 7.3.3)
+def test_deadlock_one_vote_each_and_one_abstention_uses_tie_break(chair):
+    """R07, both candidates safe; Matching keeps the original, Risk switches, Fairness abstains.
+
+    1-1 with an abstention is a deadlock: the Chair must not pick by vote, but by its documented
+    tie-break (lower Risk penalty, then higher Matching score, then the original), and keep the
+    losing vote as dissent.
+    """
+    p = parsed_event("tr-deadlock", "R07")
+    queue, results = [p, *round0_events(p, ["matching", "risk", "fairness"])], []
+    while queue:
+        for topic, _, ev in chair.handle(queue.pop(0)):
+            if topic == T_ROUND1:
+                for agent in ev["payload"]["target_agent_ids"]:
+                    for out in agent_logic.round2_step(agent, ev):
+                        if agent == "fairness":
+                            out[2]["payload"]["vote"] = {"choice": "abstain", "property_id": None,
+                                                         "reason": "no preference", "evidence_ids": []}
+                        queue.append(out[2])
+            elif topic == T_RESULTS:
+                results.append(ev["payload"])
+    [result] = results
+    original, challenger = result["round1"]["original_property_id"], result["round1"]["challenger_property_id"]
+    assert (original, challenger) == ("property-2155", "property-2175")
+    assert result["vote_summary"] == {"keep_original": 1, "switch_to_challenger": 1, "abstain": 1}
+    adj = result["adjudication"]
+    assert adj["deadlock"] is True and adj["method"] == "rule_forced"
+    assert adj["tie_break_applied"] == "lower_risk_penalty"          # not the safety gate: both are safe
+    assert adj["risk_penalty"] == {"property-2155": 0.06, "property-2175": 0.02}
+    assert result["recommendation"]["property_id"] == "property-2175"
+    assert [d["agent_id"] for d in result["dissent"]] == ["matching"]   # the abstention is not dissent

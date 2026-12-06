@@ -7,6 +7,8 @@ Each agent has its own consumer group (ai-agent-<name>), so every agent sees eve
 --delay-s makes the agent answer late, which is how the agent-timeout demo is produced.
 --corrupt makes the agent send an invalid Round 0 (score 1.7, unknown property): the Chair's harness
 must reject it and record a limitation instead of using it (invalid-output demo, task 5.4).
+--abstain makes the agent abstain in Round 2 instead of voting: with one vote each for the original and
+the challenger, the Chair has a deadlock and must apply its tie-break (deadlock demo, task 7.3.3).
 """
 from __future__ import annotations
 
@@ -32,11 +34,24 @@ def corrupt(out):
     return topic, key, event
 
 
+def abstain(out):
+    """Replace this agent's Round 2 vote with an abstention (the harness accepts abstain + reason)."""
+    topic, key, event = out
+    vote = event["payload"].get("vote")
+    if vote is not None:
+        reason = "abstain: no preference between the two (forced by --abstain for the deadlock demo)"
+        event["payload"]["vote"] = {"choice": "abstain", "property_id": None, "reason": reason, "evidence_ids": []}
+        for a in event["payload"].get("answers", []):
+            a["answer"] = reason
+    return topic, key, event
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("agent", choices=["parser", "matching", "risk", "fairness"])
     ap.add_argument("--delay-s", type=float, default=0.0, help="sleep before answering (timeout demo)")
     ap.add_argument("--corrupt", action="store_true", help="send invalid Round 0 output (harness demo)")
+    ap.add_argument("--abstain", action="store_true", help="abstain in Round 2 (deadlock demo)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format=f"%(asctime)s {args.agent} %(message)s")
 
@@ -73,6 +88,8 @@ def main() -> None:
                     out = agent_logic.round2_step(args.agent, event)
                 if args.corrupt:
                     out = [corrupt(o) for o in out]
+                if args.abstain:
+                    out = [abstain(o) for o in out]
                 if out and args.delay_s:
                     time.sleep(args.delay_s)
                 publish(producer, out)

@@ -2,7 +2,7 @@
 # Needs Kafka + MongoDB: docker compose -f ../../infra/docker-compose.yml up -d kafka mongodb
 PY ?= python3
 
-.PHONY: timings test three-debates agent-timeout invalid-output latency demos token all-requests three-debates-reflect all-requests-reflect
+.PHONY: timings test three-debates agent-timeout invalid-output deadlock latency demos token all-requests three-debates-reflect all-requests-reflect
 
 test:
 	PYTHONPATH=. $(PY) -m pytest tests -q
@@ -15,6 +15,9 @@ agent-timeout:          ## ★ 4.7: fairness answers after the 10 s deadline -> 
 
 invalid-output:         ## 5.4: fairness sends a score of 1.7 -> harness rejects it
 	$(PY) scripts/run_demo.py invalid-output --launch
+
+deadlock:               ## 7.3.3: R07 with fairness abstaining -> 1-1 vote, Chair applies its tie-break
+	$(PY) scripts/run_demo.py deadlock --launch
 
 latency:                ## 5.4: 10 sequential debates, p50 / p95 end-to-end
 	$(PY) scripts/run_demo.py latency --launch
@@ -31,7 +34,7 @@ all-requests-reflect:   ## all 50 requests with AGENT_REFLECT=on vs traces_full_
 timings:                ## section 9: first agent update, challenge, verdict, WebSocket delivery (50 requests)
 	$(PY) scripts/run_demo.py timings --launch -n 50
 
-demos: three-debates agent-timeout invalid-output latency
+demos: three-debates agent-timeout invalid-output deadlock latency
 
 token:                  ## print a guest JWT for the panel (JWT_SECRET must match the API)
 	@$(PY) scripts/dev_token.py guest-demo guest

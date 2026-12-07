@@ -29,9 +29,12 @@ fi
 
 if [ "$INSTALL_OLLAMA" = 1 ]; then
   curl -fsSL https://ollama.com/install.sh | sh
+  systemctl enable --now ollama                       # the installer may not start it before the pull
+  for _ in $(seq 1 30); do curl -sf http://localhost:11434/api/tags >/dev/null && break; sleep 2; done
   sudo -u ubuntu ollama pull qwen2.5:3b || echo "ollama pull failed; AI parser uses its cache only"
 fi
-[ "$INSTALL_OLLAMA" = 1 ] && export AI_EXPLAIN_MODE=llm
+# Explanations stay on templates: on a 4 GB t3.medium a second model call per request makes the AI planner too slow.
+# Use AI_EXPLAIN_MODE=llm on a larger instance.
 
 # Login shell for ubuntu so the new docker group membership applies.
 sudo -iu ubuntu env AI_EXPLAIN_MODE="${AI_EXPLAIN_MODE:-template}" bash "$APP/deploy/aws/setup.sh"

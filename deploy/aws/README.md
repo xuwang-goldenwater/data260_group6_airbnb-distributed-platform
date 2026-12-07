@@ -4,8 +4,8 @@ The whole platform runs on **one EC2 instance** (Ubuntu 24.04, `t3.medium`: 2 vC
 account's guardrail policy allows only this type):
 
 ```text
-                      EC2 instance (security group: 22, 8001-8006 from allowed IPs)
- laptop / JMeter ──▶  User :8001   Booking :8002 (+ /ui)   Property :8003   Review :8004   AI :8005   Platform :8006
+                      EC2 instance (security group: 22, 80, 8001-8006 from allowed IPs)
+ laptop / JMeter ──▶  Roam website :80 · User :8001   Booking :8002 (+ /ui)   Property :8003   Review :8004   AI :8005   Platform :8006
                       booking-worker ×2 · platform-worker · ai-chair · ai-agent ×4 (parser, matching, risk, fairness)
                       property outbox relay · property ratings consumer · property cache invalidator
                       User/Property client :8007 (loopback only → SSH tunnel)
@@ -56,6 +56,7 @@ Browser (from an allowed IP):
 
 | Page | URL |
 |---|---|
+| **Roam website (guest + host)** | `http://<ip>/` (login `guest2@example.com` / `host5@example.com`, `Password123!`) |
 | Booking console (guest + host) | `http://<ip>:8002/ui` |
 | Reviews | `http://<ip>:8004/reviews/ui` |
 | AI panel / AI dashboard | `http://<ip>:8005/ai/panel`, `http://<ip>:8005/ai/dashboard` |

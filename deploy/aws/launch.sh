@@ -15,7 +15,7 @@ NAME=airbnb-group6
 KEY=${KEY:-airbnb-group6}
 KEY_FILE=$HOME/.ssh/$KEY.pem
 SG_NAME=airbnb-group6-sg
-PORTS="22 8001 8002 8003 8004 8005 8006"
+PORTS="22 80 8001 8002 8003 8004 8005 8006"
 REGION=${AWS_REGION:-$(aws configure get region || true)}
 REGION=${REGION:-us-east-1}
 AWS="aws --region $REGION --output text"
@@ -39,6 +39,7 @@ info() {
 instance  $id ($state) in $REGION
 ssh       ssh -i $KEY_FILE ubuntu@$ip
 progress  ssh -i $KEY_FILE ubuntu@$ip tail -f /var/log/airbnb-bootstrap.log   (first boot: ~10 min)
+website   http://$ip/   (Roam: guest + host site)
 UIs       http://$ip:8002/ui (booking)   http://$ip:8004/reviews/ui   http://$ip:8005/ai/panel
           http://$ip:8005/ai/dashboard   http://$ip:8006/platform    API docs: http://$ip:800[1-6]/docs
 client    ssh -i $KEY_FILE -N -L 8007:127.0.0.1:8007 ubuntu@$ip   then open http://127.0.0.1:8007

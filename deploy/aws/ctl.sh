@@ -22,7 +22,7 @@ case "${1:-status}" in
   status)
     systemctl --no-pager --plain list-units 'airbnb-*' --all
     docker compose -f infra/docker-compose.yml ps --format 'table {{.Service}}\t{{.Status}}'
-    for u in 8001/ready 8002/health 8003/ready 8004/health 8005/ai/health 8006/docs 8007/; do
+    for u in 80/ 8001/ready 8002/health 8003/ready 8004/health 8005/ai/health 8006/docs 8007/; do
       printf ':%-12s -> ' "$u"; curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$u" || echo down
     done ;;
   logs)     tail -n 50 -F "/var/log/airbnb/${2:?log name, e.g. booking-api}.log" ;;

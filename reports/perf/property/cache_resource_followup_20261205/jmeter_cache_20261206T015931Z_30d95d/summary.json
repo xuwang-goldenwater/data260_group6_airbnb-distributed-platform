@@ -1,0 +1,235 @@
+{
+  "status": "MEASURED",
+  "dataset": {
+    "kind": "role-a-isolated-search-performance-v1",
+    "copies": 25,
+    "counts": {
+      "hosts": 60,
+      "guests": 120,
+      "amenities": 5,
+      "properties": 5000,
+      "saved_properties": 360,
+      "property_amenities": 19825
+    },
+    "database": "airbnb_search_perf",
+    "dataset_note": "Synthetic replicated listing fixtures; not new benchmark labels or additional genuine review rows",
+    "content_sha256": "81f262def06decb68416a52dadf97e85fe04aab36119e98b75ff4b1c2a7682af",
+    "source_dataset_version": "seed-v1.2-2026-11-24",
+    "source_manifest_sha256": "28b990ba29dcf060ae327794b2e8cb2064ea3d9f8a98b63b857c44e607cde4f7"
+  },
+  "workload": {
+    "location": "San Jose",
+    "guest_count": 2,
+    "maximum_nightly_price": 250.0,
+    "required_amenities": [
+      "parking",
+      "kitchen"
+    ],
+    "sort": "price_asc",
+    "page_size": 20
+  },
+  "scope": "warm listing search cache OFF/ON; no semantic cache or Kafka ablation",
+  "threads": 100,
+  "loops": 20,
+  "rounds": 2,
+  "ramp_seconds": 1,
+  "warmup_per_case": 10,
+  "api_info": {
+    "False": {
+      "kind": "role-a-isolated-search-performance-v1",
+      "database": "airbnb_search_perf",
+      "cache_enabled": false,
+      "cache_ttl_s": 300,
+      "cache_stats": {
+        "enabled": false,
+        "calls": 0,
+        "outcomes": {},
+        "listing_lookup_ms_mean": 0.0,
+        "ttl_seconds": 300,
+        "redis_available": false,
+        "event_invalidations": null
+      },
+      "use_invisible_indexes": false,
+      "read_only_api": true,
+      "dataset": {
+        "kind": "role-a-isolated-search-performance-v1",
+        "copies": 25,
+        "counts": {
+          "hosts": 60,
+          "guests": 120,
+          "amenities": 5,
+          "properties": 5000,
+          "saved_properties": 360,
+          "property_amenities": 19825
+        },
+        "database": "airbnb_search_perf",
+        "dataset_note": "Synthetic replicated listing fixtures; not new benchmark labels or additional genuine review rows",
+        "content_sha256": "81f262def06decb68416a52dadf97e85fe04aab36119e98b75ff4b1c2a7682af",
+        "source_dataset_version": "seed-v1.2-2026-11-24",
+        "source_manifest_sha256": "28b990ba29dcf060ae327794b2e8cb2064ea3d9f8a98b63b857c44e607cde4f7"
+      }
+    },
+    "True": {
+      "kind": "role-a-isolated-search-performance-v1",
+      "database": "airbnb_search_perf",
+      "cache_enabled": true,
+      "cache_ttl_s": 300,
+      "cache_stats": {
+        "enabled": true,
+        "calls": 0,
+        "outcomes": {},
+        "listing_lookup_ms_mean": 0.0,
+        "ttl_seconds": 300,
+        "redis_available": true,
+        "event_invalidations": 0
+      },
+      "use_invisible_indexes": false,
+      "read_only_api": true,
+      "dataset": {
+        "kind": "role-a-isolated-search-performance-v1",
+        "copies": 25,
+        "counts": {
+          "hosts": 60,
+          "guests": 120,
+          "amenities": 5,
+          "properties": 5000,
+          "saved_properties": 360,
+          "property_amenities": 19825
+        },
+        "database": "airbnb_search_perf",
+        "dataset_note": "Synthetic replicated listing fixtures; not new benchmark labels or additional genuine review rows",
+        "content_sha256": "81f262def06decb68416a52dadf97e85fe04aab36119e98b75ff4b1c2a7682af",
+        "source_dataset_version": "seed-v1.2-2026-11-24",
+        "source_manifest_sha256": "28b990ba29dcf060ae327794b2e8cb2064ea3d9f8a98b63b857c44e607cde4f7"
+      }
+    }
+  },
+  "cases": [
+    {
+      "mode": "cache_off",
+      "threads": 100,
+      "round": 1,
+      "expected_samples": 2000,
+      "peak_active_threads": 100,
+      "samples": 2000,
+      "errors": 0,
+      "error_rate_percent": 0.0,
+      "successful_latency_ms_mean": 2663.614,
+      "successful_latency_ms_p50": 2690.0,
+      "successful_latency_ms_p95": 2954.0,
+      "successful_latency_ms_p99": 3300.0,
+      "measured_window_s": 54.191,
+      "throughput_all_requests_rps": 36.90649738886531,
+      "failure_examples": [],
+      "cache_outcomes": {
+        "BYPASS": 2000
+      },
+      "cache_hit_rate": 0.0
+    },
+    {
+      "mode": "cache_on",
+      "threads": 100,
+      "round": 1,
+      "expected_samples": 2000,
+      "peak_active_threads": 100,
+      "samples": 2000,
+      "errors": 0,
+      "error_rate_percent": 0.0,
+      "successful_latency_ms_mean": 939.772,
+      "successful_latency_ms_p50": 950.0,
+      "successful_latency_ms_p95": 1051.0,
+      "successful_latency_ms_p99": 1105.0,
+      "measured_window_s": 19.172,
+      "throughput_all_requests_rps": 104.31879824744419,
+      "failure_examples": [],
+      "cache_outcomes": {
+        "HIT": 2000
+      },
+      "cache_hit_rate": 1.0
+    },
+    {
+      "mode": "cache_on",
+      "threads": 100,
+      "round": 2,
+      "expected_samples": 2000,
+      "peak_active_threads": 100,
+      "samples": 2000,
+      "errors": 0,
+      "error_rate_percent": 0.0,
+      "successful_latency_ms_mean": 940.8115,
+      "successful_latency_ms_p50": 952.0,
+      "successful_latency_ms_p95": 1058.0,
+      "successful_latency_ms_p99": 1110.0,
+      "measured_window_s": 19.176,
+      "throughput_all_requests_rps": 104.29703796412183,
+      "failure_examples": [],
+      "cache_outcomes": {
+        "HIT": 2000
+      },
+      "cache_hit_rate": 1.0
+    },
+    {
+      "mode": "cache_off",
+      "threads": 100,
+      "round": 2,
+      "expected_samples": 2000,
+      "peak_active_threads": 100,
+      "samples": 2000,
+      "errors": 0,
+      "error_rate_percent": 0.0,
+      "successful_latency_ms_mean": 2637.672,
+      "successful_latency_ms_p50": 2668.0,
+      "successful_latency_ms_p95": 2942.0,
+      "successful_latency_ms_p99": 3156.0,
+      "measured_window_s": 53.664,
+      "throughput_all_requests_rps": 37.26893261776983,
+      "failure_examples": [],
+      "cache_outcomes": {
+        "BYPASS": 2000
+      },
+      "cache_hit_rate": 0.0
+    }
+  ],
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "logical_cpus": 10
+  },
+  "plan_sha256": "b1f368099c24b1762af24291f493b40722a1a6315d6f57917a72645920a1dc6a",
+  "source_sha256": {
+    "services/property/search_perf/__init__.py": "4870b0337f3d4b41d5abd35e777608a425b4f806807c9f1cb28b95aa1f9728bd",
+    "services/property/search_perf/api.py": "c11000780bc1a27bcd02770eefb45f472c8d69187ab7c6b4dc27bc63306a0a1a",
+    "services/property/search_perf/cache_runner.py": "4dd690e48beafa5a177c62585628815d8ea2461852de5f344713b45822cd35e7",
+    "services/property/search_perf/dataset.py": "9d3c071f4393dfb87fd556fd99a7617f4583fd73d6201548910f051df8dfc8e6",
+    "services/property/search_perf/runner.py": "762ff3f3b3d1414de913546a8a177937637f33d90cd3751a1a9ccf8d0a2600a8",
+    "services/user/listings_core/__init__.py": "c6f7047ee3508c40c55814adeb7e378d654063153f87111fad6259fe34662754",
+    "services/user/listings_core/booking.py": "19cc3e25ee9a18f96ea553b475aedc3fe27191efb2c2569a76bd8713bcba4287",
+    "services/user/listings_core/cache_invalidation.py": "2c9a24f834badbc08fdcfd30387142df1d1b5704e6149adebe9601cbb6b95caa",
+    "services/user/listings_core/config.py": "8eb54f4420e18d013b79b8d3d4ced8d50d44a99df6bb50ec29cd551fa129efbe",
+    "services/user/listings_core/events.py": "cfaea796935ecd46853ebf073896e4da7ff0ef06c493fde3971abeac19f4aedb",
+    "services/user/listings_core/http.py": "e34b8ba95ba85cd2679afbd2abfd8894db53a3f02e2abacc3df501b796c75bfd",
+    "services/user/listings_core/models.py": "313c4069d6fac32bbbfc1c2d7b480f545553e6bc022a7edc9f7df7630d70a058",
+    "services/user/listings_core/operations.py": "fd09a20d51a1d3b6234e93ed771fd347c7fbcf93a8645e21e80ba13b02c40e72",
+    "services/user/listings_core/pool.py": "b9eb6baa83bbdf50a1c0cf46e4872ab0f6357b4debba6dacae5d41a023d9f385",
+    "services/user/listings_core/profile_create.py": "120a51fd7d42b21a0ee656e036608f26198dc6e33872f51669804c81edbfdb19",
+    "services/user/listings_core/profile_models.py": "5909bea9fc6d0c0d9ee1b78ec8a8e1bc26214d0206699f098f237fa704596afa",
+    "services/user/listings_core/profile_service.py": "1e851888ccb6adcdab73efecdf43cbee3897fdf50d1bdcb27e5a6c5fc0f14541",
+    "services/user/listings_core/profile_store.py": "a27a661e461f202497a6eb7be1a1402f63f071a4276faa5a04007575b0ae81c9",
+    "services/user/listings_core/property_outbox.py": "1e8684897230b96760f518301a28f3366b9d9cdc7bec3f2a34a32019603587f0",
+    "services/user/listings_core/property_service.py": "0587bb05c0006c942676028b67dc6d7f671afae9499c6930b63bde2f2ac4b5d6",
+    "services/user/listings_core/property_views.py": "0a49aba8168f9455ed5d6c6b4a866bd4d3e63b34951286e883bb64d2f405e958",
+    "services/user/listings_core/property_writes.py": "cda8d3e1bfff4f69f260e1444d6216ad781f758170a2a3e01da0bf3e7b3406f1",
+    "services/user/listings_core/rating_worker.py": "4160085c35bb9cf39c980a97180c290b1b2aebf6a0b8c5263c69cabcd5b526c4",
+    "services/user/listings_core/repository.py": "8dc3942ed7a6541cd35bec7ae963dbd126d2fb6331c34b613643e54507ef5626",
+    "services/user/listings_core/review_ratings.py": "8617620956ea41977ff67d2ee17f9bf417b6ef0308a096127ad2c3d7deb215a2",
+    "services/user/listings_core/saved_service.py": "7e5e7756de85379dd45e2ca82ab898df5e683c194fde19e70d5f4f89af2fa630",
+    "services/user/listings_core/search_cache.py": "67e6a8c7ad5fc96e18107ab24bb3434fcdc99e1f82639c0afcaa58102e74fd44",
+    "services/user/listings_core/write_clients.py": "5d70a37a15b6fd483252b0dba440d6eb49525ef8e3ba334a1ddf48c220d712c9",
+    "services/user/listings_core/write_models.py": "124e7ef3b924e9d602e7112355b1680ed6f5e5aba9db59017323fd5636d49a05",
+    "services/property/property_api/app.py": "05b2928536cb25b474e317ee68d8d2ba2e5088df26084a46c37dbd5afe59680c"
+  },
+  "git_head": "a8789f996d6bda124c874cb0c4ef5364bed4b173",
+  "git_working_tree_dirty": true,
+  "fixture_unchanged": true,
+  "search_index_visible": true
+}

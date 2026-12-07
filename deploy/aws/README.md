@@ -1,7 +1,6 @@
 # AWS deployment (EC2)
 
-The whole platform runs on **one EC2 instance** (Ubuntu 24.04, `t3.medium`: 2 vCPU, 4 GB + 4 GB swap, 40 GB disk; the course
-account's guardrail policy allows only this type):
+The whole platform runs on **one EC2 instance** in `us-west-2` (Ubuntu 24.04, `t3.medium`: 2 vCPU, 4 GiB RAM, 4 GiB swap, 40 GB disk). Our course account allows `t3.medium` and `m7i.2xlarge`. We chose `t3.medium` to keep the demo cost low.
 
 ```text
                       EC2 instance (security group: 22, 80, 8001-8006 from allowed IPs)
@@ -28,17 +27,19 @@ The service code and the infrastructure compose file are unchanged; the unit com
 ## 1. Launch (about 10 minutes)
 
 Needs AWS CLI credentials for the account (`aws sts get-caller-identity` works). In AWS Academy, paste the
-"AWS Details" credentials into `~/.aws/credentials` and use region `us-east-1`.
+"AWS Details" credentials into `~/.aws/credentials` and use region `us-west-2`.
 
 ```bash
-AWS_REGION=us-east-1 bash deploy/aws/launch.sh up                 # add --profile LabInstanceProfile for CloudWatch
-bash deploy/aws/launch.sh info                                    # IP, ssh command, URLs
+export AWS_REGION=us-west-2
+bash deploy/aws/launch.sh up --ollama  # add --profile LabInstanceProfile for CloudWatch
+bash deploy/aws/launch.sh info        # IP, SSH command, URLs
 ssh -i ~/.ssh/airbnb-group6.pem ubuntu@<ip> tail -f /var/log/airbnb-bootstrap.log   # wait for "bootstrap done"
 ```
 
-Options: `--type <type>` (only `t3.medium` is allowed in the course account), `--branch <name>`, `--ollama` (installs Ollama + `qwen2.5:3b` so the AI parser
-handles any text and explanations use the LLM; without it the parser answers the cached benchmark requests and
-explanations use templates).
+Options: `--type <type>` (`t3.medium` or `m7i.2xlarge` in our course account),
+`--branch <name>`, and `--ollama` (installs Ollama and `qwen2.5:3b` so the AI
+parser can handle requests that miss the exact-match cache). The AWS demo
+uses template explanations (`AI_EXPLAIN_MODE=template`).
 
 Only your current IP is allowed in. For the demo room or a teammate: `bash deploy/aws/launch.sh allow <ip>/32`.
 Keep the `.pem` file private; share it only with whoever runs the demo.

@@ -2,7 +2,8 @@
 
 An Airbnb-style rental platform built as separate services that communicate through Kafka.
 Bookings are stored in MySQL, while reviews, messages and AI records are stored in MongoDB. AI recommendations come from three agents
-that debate each request, and a person approves the final pick.
+that debate each request, and a person approves the final pick. The demo runs on one AWS EC2 instance
+([deploy/aws](deploy/aws/README.md)).
 
 | Role | Member | Owns |
 |---|---|---|
@@ -17,6 +18,7 @@ How we work: one branch per task, merged by pull request ([CONTRIBUTING.md](CONT
 ## Architecture
 
 ```text
+ Roam website :80 (guest + host) ─┐
  Browser ──REST/WebSocket──▶ User 8001 · Property 8003 · Booking 8002 · Review 8004 · AI 8005 · Platform 8006
                                    │ each service writes its own store, then publishes an event
                                    ▼
@@ -52,7 +54,33 @@ Every event uses the shared envelope ([shared/envelope.schema.json](shared/envel
 | `benchmarks/` | 50 benchmark requests, human labels, runs and evaluation results |
 | `reports/` | measured performance evidence |
 | `docs/` | API document ([api_design.md](docs/api_design.md)), per-service contracts in `docs/api/`, [entities.md](docs/entities.md) |
-| `frontend/` | Booking console (`frontend/booking`), User/Property client (`frontend/user-property`) |
+| `frontend/` | Roam guest and host website (`frontend/web`), Booking console (`frontend/booking`), User/Property client (`frontend/user-property`) |
+| `deploy/aws` | AWS deployment: one EC2 instance, systemd units, demo helper, JMeter plan |
+
+## Run on AWS
+
+The whole platform runs on one EC2 instance (Ubuntu 24.04): Kafka, MySQL, MongoDB and Redis in Docker, and every
+service and worker as a `systemd` unit that restarts on failure and logs to `/var/log/airbnb/<unit>.log`.
+Full guide: [deploy/aws/README.md](deploy/aws/README.md).
+
+```sh
+bash deploy/aws/launch.sh up --ollama              # laptop: key pair, security group, instance (~10 min first boot)
+bash deploy/aws/launch.sh info                     # public IP, ssh command, URLs
+# on the instance (ssh, then cd app):
+bash deploy/aws/ctl.sh status                      # units, containers, health of every API
+bash deploy/aws/ctl.sh topics | groups | tail booking.updated   # Kafka
+bash deploy/aws/ctl.sh logs-all                    # application logs
+bash deploy/aws/ctl.sh token guest-1001            # dev JWT
+```
+
+| Page | URL |
+|---|---|
+| Roam website (guest + host) | `http://<ip>/` |
+| Booking console, Reviews, AI panel, AI dashboard, Platform | `:8002/ui`, `:8004/reviews/ui`, `:8005/ai/panel`, `:8005/ai/dashboard`, `:8006/platform` |
+| User/Property client | SSH tunnel to `127.0.0.1:8007` (loopback only) |
+
+Load test against the instance: [deploy/aws/jmeter/aws_load.jmx](deploy/aws/jmeter/aws_load.jmx) (property search plus
+booking create → get). Run `bash deploy/aws/launch.sh down` when finished.
 
 ## Run locally
 
@@ -78,6 +106,7 @@ python3 scripts/import_user_property_seed.py --verify-only  # users/properties (
 | Booking worker (B) | `make booking-worker` (start 2 with different `WORKER_ID`) | |
 | Review (E) | `cd services/review && uvicorn review_api.app:app --port 8004` | :8004/reviews/ui, :8004/docs |
 | User/Property client (A) | `services/user/.venv/bin/python frontend/user-property/server.py` (needs User 8001 and Property 8003) | :8007 |
+| Roam website (B) | `set -a; . ~/airbnb.env; set +a; PYTHONPATH=. .venv/bin/python frontend/web/server.py --port 8000` ([frontend/web](frontend/web/README.md)) | :8000 |
 | Platform (C) | `make platform-api` and `make platform-worker` | :8006/platform |
 | AI (D) | `PYTHONPATH=services/ai uvicorn ai_api.app:app --port 8005`, plus `python -m ai_workers.chair_worker` and `python -m ai_workers.agent_worker <parser\|matching\|risk\|fairness>` | :8005/ai/panel, :8005/ai/dashboard |
 

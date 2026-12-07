@@ -1,6 +1,7 @@
 # AWS deployment (EC2)
 
-The whole platform runs on **one EC2 instance** (Ubuntu 24.04, `t3.xlarge`: 4 vCPU, 16 GB, 40 GB disk):
+The whole platform runs on **one EC2 instance** (Ubuntu 24.04, `t3.medium`: 2 vCPU, 4 GB + 4 GB swap, 40 GB disk; the course
+account's guardrail policy allows only this type):
 
 ```text
                       EC2 instance (security group: 22, 8001-8006 from allowed IPs)
@@ -35,7 +36,7 @@ bash deploy/aws/launch.sh info                                    # IP, ssh comm
 ssh -i ~/.ssh/airbnb-group6.pem ubuntu@<ip> tail -f /var/log/airbnb-bootstrap.log   # wait for "bootstrap done"
 ```
 
-Options: `--type t3.large` (smaller), `--branch <name>`, `--ollama` (installs Ollama + `qwen2.5:3b` so the AI parser
+Options: `--type <type>` (only `t3.medium` is allowed in the course account), `--branch <name>`, `--ollama` (installs Ollama + `qwen2.5:3b` so the AI parser
 handles any text and explanations use the LLM; without it the parser answers the cached benchmark requests and
 explanations use templates).
 
@@ -105,5 +106,5 @@ Booking allows 120 requests per minute per guest, so 120 tokens keep a 25-thread
 
 ## 6. Cost and shutdown
 
-`t3.xlarge` is about $0.17/hour plus about $3/month for the disk. `launch.sh stop` stops compute billing and keeps
+`t3.medium` is about $0.04/hour plus about $3/month for the disk. `launch.sh stop` stops compute billing and keeps
 data (the public IP changes on `start`); `launch.sh down` deletes the instance and its data.

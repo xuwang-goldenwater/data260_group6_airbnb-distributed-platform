@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs on YOUR laptop with a working AWS CLI (`aws sts get-caller-identity` must succeed).
 #
-#   bash deploy/aws/launch.sh up [--type t3.xlarge] [--branch main] [--ollama] [--profile NAME]
+#   bash deploy/aws/launch.sh up [--type t3.medium] [--branch main] [--ollama] [--profile NAME]
 #   bash deploy/aws/launch.sh allow 203.0.113.7/32   # open the app ports to another IP (demo room)
 #   bash deploy/aws/launch.sh info                   # public IP, state, URLs
 #   bash deploy/aws/launch.sh stop | start           # pause billing for compute / resume (IP changes)
@@ -48,7 +48,7 @@ EOF
 cmd=${1:-info}; shift || true
 case "$cmd" in
   up)
-    TYPE=t3.xlarge BRANCH=main OLLAMA=0 PROFILE=""
+    TYPE=${INSTANCE_TYPE:-t3.medium} BRANCH=main OLLAMA=0 PROFILE=""   # the course account allows t3.medium only
     while [ $# -gt 0 ]; do case "$1" in
       --type) TYPE=$2; shift 2 ;; --branch) BRANCH=$2; shift 2 ;;
       --ollama) OLLAMA=1; shift ;; --profile) PROFILE=$2; shift 2 ;;
@@ -58,6 +58,7 @@ case "$cmd" in
 
     if ! $AWS ec2 describe-key-pairs --key-names "$KEY" >/dev/null 2>&1; then
       [ -e "$KEY_FILE" ] && { echo "$KEY_FILE exists but key pair $KEY is not in $REGION; set KEY=another-name"; exit 1; }
+      mkdir -p "$(dirname "$KEY_FILE")" && chmod 700 "$(dirname "$KEY_FILE")"
       $AWS ec2 create-key-pair --key-name "$KEY" --query KeyMaterial > "$KEY_FILE"; chmod 400 "$KEY_FILE"
       echo "created key pair $KEY -> $KEY_FILE (share it privately with whoever demos)"
     fi

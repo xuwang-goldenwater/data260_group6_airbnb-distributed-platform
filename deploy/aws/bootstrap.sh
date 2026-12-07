@@ -11,6 +11,12 @@ LOG_GROUP=${LOG_GROUP:-/airbnb-group6}
 APP=/home/ubuntu/app
 echo "bootstrap start $(date -u +%FT%TZ) branch=$BRANCH ollama=$INSTALL_OLLAMA cloudwatch=$CLOUDWATCH"
 
+# Swap so the whole stack also fits on a 4 GB t3.medium (Kafka + MongoDB + MySQL + 18 processes).
+if [ ! -f /swapfile ]; then
+  fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q docker.io docker-compose-v2 git make curl openssl python3 jq

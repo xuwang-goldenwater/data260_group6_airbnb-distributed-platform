@@ -168,7 +168,7 @@ def create_app(db=None, secret=None):
     @app.get('/messages/conversations')
     def conversation_list(user=Depends(actor), page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=50)):
         query = {'$or': [{'guest_id': user['sub']}, {'host_id': user['sub']}]}
-        return dict(items=list(db.conversations.find(query, {'_id': 0}).sort('conversation_id', 1).skip((page - 1) * page_size).limit(page_size)),
+        return dict(items=list(db.conversations.find(query, {'_id': 0}).sort([('created_datetime', -1), ('conversation_id', 1)]).skip((page - 1) * page_size).limit(page_size)),
                     page=page, page_size=page_size, total=db.conversations.count_documents(query))
 
     @app.post('/threads/open')
@@ -213,6 +213,17 @@ def create_app(db=None, secret=None):
     @app.post('/messages/list')
     def message_list(body: ThreadQuery, user=Depends(actor)):
         return conversation(ConversationQuery(conversation_id=body.thread_id, page=body.page, page_size=body.page_size), user)
+
+    @app.post('/messages/latestIncoming')
+    def latest_incoming(body: Page, user=Depends(actor)):
+        # Newest message the caller received in each conversation (newest conversations first), for unread dots.
+        rows = db.messages.aggregate([
+            {'$match': {'recipient_id': user['sub']}},
+            {'$sort': {'created_datetime': -1, 'message_id': -1}},
+            {'$group': {'_id': '$conversation_id', 'message_id': {'$first': '$message_id'},
+                        'sender_id': {'$first': '$sender_id'}, 'created_datetime': {'$first': '$created_datetime'}}},
+            {'$sort': {'created_datetime': -1}}, {'$limit': body.page_size}])
+        return {'items': [{'conversation_id': r.pop('_id'), **r} for r in rows]}
 
     @app.post('/threads/byUser')
     def threads_by_user(body: Page, user=Depends(actor)):

@@ -84,6 +84,34 @@ def test_message_outbox_replay_authorization(ctx):
     assert published[0][0] == 'message.created'
     assert db.messages.find_one({'message_id': first.json()['message_id']})['delivery_status'] == 'sent'
 
+def test_latest_incoming_returns_newest_received_message_per_conversation(ctx):
+    db, client = ctx
+    conv = db.conversations.find_one({'guest_id': 'guest-1001'})
+    host = conv['host_id']
+    send = lambda text, key: client.post('/messages/send', json=dict(conversation_id=conv['conversation_id'], recipient_id=host, body=text),
+                                         headers={**auth(), 'Idempotency-Key': key})
+    send('first', 'k1'); newest = send('second', 'k2').json()
+    rows = client.post('/messages/latestIncoming', json={}, headers=auth(host, 'host')).json()['items']
+    mine = next(r for r in rows if r['conversation_id'] == conv['conversation_id'])
+    assert mine['message_id'] == newest['message_id'] and mine['sender_id'] == 'guest-1001'
+    assert len({r['conversation_id'] for r in rows}) == len(rows)
+    sent_only = client.post('/messages/latestIncoming', json={}, headers=auth()).json()['items']
+    assert conv['conversation_id'] not in {r['conversation_id'] for r in sent_only if r['sender_id'] == 'guest-1001'}
+    assert client.post('/messages/latestIncoming', json={}).status_code == 401
+
+def test_threads_by_user_lists_newest_conversations_first(ctx):
+    db, client = ctx
+    host = db.conversations.find_one({'guest_id': 'guest-1001'})['host_id']
+    for i in range(60):   # more than one page of older threads that sort first by id
+        db.conversations.insert_one({'conversation_id': f'conv-0000-old-{i:02d}', 'reservation_id': f'res-old-{i:02d}',
+                                     'guest_id': f'guest-9{i:03d}', 'host_id': host, 'created_datetime': '2020-01-01T00:00:00Z'})
+    db.conversations.insert_one({'conversation_id': 'conv-res-zzz-newest', 'reservation_id': 'res-zzz-newest',
+                                 'guest_id': 'guest-1001', 'host_id': host, 'created_datetime': '2030-01-01T00:00:00Z'})
+    first = client.post('/threads/byUser', json={'page': 1, 'page_size': 50}, headers=auth(host, 'host')).json()
+    assert first['items'][0]['conversation_id'] == 'conv-res-zzz-newest'
+    stamps = [t['created_datetime'] for t in first['items']]
+    assert stamps == sorted(stamps, reverse=True)
+
 def test_outbox_failure_remains_pending(ctx):
     db, _ = ctx
     db.messages.insert_one({'message_id': 'pending', 'conversation_id': 'c', 'event': {}, 'publish_pending': True})

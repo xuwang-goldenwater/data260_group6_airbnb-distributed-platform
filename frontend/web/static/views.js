@@ -564,7 +564,7 @@ async function inbox(m, q, alive) {
   const other = (t) => (t.guest_id === myId ? t.host_id : t.guest_id);
   const list = h("div", { class: "threads" }, threads.length ? threads.map((t) => {
     const x = resv.get(t.reservation_id), p = x && state.props.get(x.property_id);
-    return h("a", { class: "thread" + (t.conversation_id === current ? " on" : ""), href: `#/inbox/${t.conversation_id}` },
+    return h("a", { class: "thread" + (t.conversation_id === current ? " on" : "") + (state.unread.has(t.conversation_id) && t.conversation_id !== current ? " unread" : ""), href: `#/inbox/${t.conversation_id}` },
       avatar(nm(other(t))),
       h("div", { style: "min-width:0" }, h("div", { class: "nm" }, nm(other(t))), h("div", { class: "pv" }, p ? cardTitle(p) : "Conversation"),
         x ? h("div", { class: "pv" }, `${fmtRange(x.check_in, x.check_out)} · ${STATUS_LABEL[x.status] || x.status}`) : null));
@@ -579,6 +579,8 @@ async function inbox(m, q, alive) {
       const first = await api("platform", "/messages/list", { thread_id: t.conversation_id, page: 1, page_size: 50 });
       const last = first.total > 50 ? await api("platform", "/messages/list", { thread_id: t.conversation_id, page: Math.ceil(first.total / 50), page_size: 50 }) : first;
       const items = last.items;
+      const got = items.filter((i) => i.sender_id !== myId).map((i) => i.created_datetime).sort().pop();
+      markSeen(t.conversation_id, got);   // opening the conversation clears its unread dot
       const sig = items.map((i) => i.message_id).join();
       if (sig === shown) return;
       shown = sig;
@@ -600,9 +602,10 @@ async function inbox(m, q, alive) {
     chat.append(h("div", { class: "chat-head" }, avatar(nm(other(t))),
       h("div", { style: "flex:1" }, h("b", {}, nm(other(t))), p ? h("div", { class: "small muted" }, `${cardTitle(p)} · ${fmtRange(x.check_in, x.check_out)}`) : null),
       x ? h("a", { class: "btn sm", href: `#/trips/${x.reservation_id}` }, "Reservation") : null), msgs, h("div", { class: "composer" }, box, send));
+    state.openConv = t.conversation_id;
     await loadMsgs();
     const poll = setInterval(() => { if (alive()) loadMsgs().catch(() => {}); }, 4000);
-    onLeave(() => clearInterval(poll));
+    onLeave(() => { clearInterval(poll); state.openConv = null; });
   } else chat.append(h("div", { class: "empty" }, h("h2", {}, "Messages"), h("p", {}, "Select a conversation.")));
   return h("div", { class: "wrap page" }, h("div", { class: "page-head" }, h("h1", {}, "Messages")), h("div", { class: "inbox" }, list, chat));
 }

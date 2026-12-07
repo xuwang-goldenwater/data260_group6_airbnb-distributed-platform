@@ -553,6 +553,10 @@ async function inbox(m, q, alive) {
   const myId = isHostMode() ? state.me.host_id : state.me.guest_id;
   const r = await api("platform", "/threads/byUser", { page: 1, page_size: 50 });
   const threads = r.items.sort((a, b) => String(b.created_datetime).localeCompare(String(a.created_datetime)));
+  // The list holds 50 threads; a guest or host with more (load tests create many) may not see the one just opened.
+  if (m[1] && !threads.some((x) => x.conversation_id === m[1])) {
+    try { threads.unshift(await api("platform", "/threads/get", { thread_id: m[1] })); } catch (_) { /* not a participant */ }
+  }
   const nm = await names(threads.flatMap((t) => [t.guest_id, t.host_id]));
   const resv = new Map();
   await Promise.all(threads.map(async (t) => { if (t.reservation_id) { try { const x = await api("booking", "/bookings/get", { reservation_id: t.reservation_id }); resv.set(t.reservation_id, x); await getProperty(x.property_id); } catch (_) { /* ignore */ } } }));

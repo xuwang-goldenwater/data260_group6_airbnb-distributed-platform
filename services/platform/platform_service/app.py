@@ -214,6 +214,17 @@ def create_app(db=None, secret=None):
     def message_list(body: ThreadQuery, user=Depends(actor)):
         return conversation(ConversationQuery(conversation_id=body.thread_id, page=body.page, page_size=body.page_size), user)
 
+    @app.post('/messages/latestIncoming')
+    def latest_incoming(body: Page, user=Depends(actor)):
+        # Newest message the caller received in each conversation (newest conversations first), for unread dots.
+        rows = db.messages.aggregate([
+            {'$match': {'recipient_id': user['sub']}},
+            {'$sort': {'created_datetime': -1, 'message_id': -1}},
+            {'$group': {'_id': '$conversation_id', 'message_id': {'$first': '$message_id'},
+                        'sender_id': {'$first': '$sender_id'}, 'created_datetime': {'$first': '$created_datetime'}}},
+            {'$sort': {'created_datetime': -1}}, {'$limit': body.page_size}])
+        return {'items': [{'conversation_id': r.pop('_id'), **r} for r in rows]}
+
     @app.post('/threads/byUser')
     def threads_by_user(body: Page, user=Depends(actor)):
         result = conversation_list(user, body.page, body.page_size)

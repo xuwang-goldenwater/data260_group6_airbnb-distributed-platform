@@ -84,6 +84,21 @@ def test_message_outbox_replay_authorization(ctx):
     assert published[0][0] == 'message.created'
     assert db.messages.find_one({'message_id': first.json()['message_id']})['delivery_status'] == 'sent'
 
+def test_latest_incoming_returns_newest_received_message_per_conversation(ctx):
+    db, client = ctx
+    conv = db.conversations.find_one({'guest_id': 'guest-1001'})
+    host = conv['host_id']
+    send = lambda text, key: client.post('/messages/send', json=dict(conversation_id=conv['conversation_id'], recipient_id=host, body=text),
+                                         headers={**auth(), 'Idempotency-Key': key})
+    send('first', 'k1'); newest = send('second', 'k2').json()
+    rows = client.post('/messages/latestIncoming', json={}, headers=auth(host, 'host')).json()['items']
+    mine = next(r for r in rows if r['conversation_id'] == conv['conversation_id'])
+    assert mine['message_id'] == newest['message_id'] and mine['sender_id'] == 'guest-1001'
+    assert len({r['conversation_id'] for r in rows}) == len(rows)
+    sent_only = client.post('/messages/latestIncoming', json={}, headers=auth()).json()['items']
+    assert conv['conversation_id'] not in {r['conversation_id'] for r in sent_only if r['sender_id'] == 'guest-1001'}
+    assert client.post('/messages/latestIncoming', json={}).status_code == 401
+
 def test_outbox_failure_remains_pending(ctx):
     db, _ = ctx
     db.messages.insert_one({'message_id': 'pending', 'conversation_id': 'c', 'event': {}, 'publish_pending': True})

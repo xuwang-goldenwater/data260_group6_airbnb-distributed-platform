@@ -168,7 +168,7 @@ def create_app(db=None, secret=None):
     @app.get('/messages/conversations')
     def conversation_list(user=Depends(actor), page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=50)):
         query = {'$or': [{'guest_id': user['sub']}, {'host_id': user['sub']}]}
-        return dict(items=list(db.conversations.find(query, {'_id': 0}).sort('conversation_id', 1).skip((page - 1) * page_size).limit(page_size)),
+        return dict(items=list(db.conversations.find(query, {'_id': 0}).sort([('created_datetime', -1), ('conversation_id', 1)]).skip((page - 1) * page_size).limit(page_size)),
                     page=page, page_size=page_size, total=db.conversations.count_documents(query))
 
     @app.post('/threads/open')

@@ -660,13 +660,17 @@ async function aiPlanner() {
   const aiCi = h("input", { class: "input", type: "date", min: today(), value: fri });
   const aiCo = h("input", { class: "input", type: "date", min: addDays(today(), 1), value: addDays(fri, 2) });
   aiCi.addEventListener("change", () => { aiCo.min = addDays(aiCi.value, 1); if (aiCo.value <= aiCi.value) aiCo.value = addDays(aiCi.value, 2); });
+  // The parser needs a budget; if the request doesn't name one, this field supplies it.
+  const aiMax = h("input", { class: "input", type: "number", min: 30, step: 10, value: 300 });
   const out = h("div");
   const go = h("button", { class: "btn primary" }, icon("compass"), " Find my stay");
   const run = async () => {
     const typed = text.value.trim();
     if (typed.length < 10) { toast("Tell us a bit more about your trip", true); return; }
     if (!aiCi.value || !aiCo.value || aiCo.value <= aiCi.value) { toast("Pick your check-in and checkout dates", true); return; }
-    const request_text = `${typed.replace(/[.\s]+$/, "")}, from ${aiCi.value} to ${aiCo.value}.`;
+    const hasBudget = /\$\s*\d|\d+\s*(dollars|usd)\b|budget/i.test(typed);
+    const budget = !hasBudget && Number(aiMax.value) > 0 ? `, under $${Number(aiMax.value)} a night` : "";
+    const request_text = `${typed.replace(/[.\s]+$/, "")}${budget}, from ${aiCi.value} to ${aiCo.value}.`;
     busy(go, true);
     const agents = h("div", { class: "agents" });
     const status = h("p", { class: "muted" }, "Sending your request to the AI agents…");
@@ -674,11 +678,14 @@ async function aiPlanner() {
     try {
       const t = await api("ai", "/ai/requests", { request_text, evaluation_config: "full_debate", round_deadline_ms: 10000 }, { mode: "guest" });
       let task;
-      for (let i = 0; i < 90; i++) {
+      const started = Date.now();
+      for (let i = 0; i < 200; i++) {
         task = await api("ai", `/ai/tasks/${t.task_id}`, undefined, { mode: "guest" });
         put(agents, ...(task.agent_status || []).map((a) => h("div", { class: "agent " + (a.status === "completed" ? "done" : "run") },
           h("b", {}, a.agent_id), a.status === "completed" ? "Done" : titleCase(a.status))));
-        status.textContent = `Step: ${titleCase((task.plan || []).find((s) => s.status !== "completed")?.step_id || "finishing")}`;
+        const secs = Math.round((Date.now() - started) / 1000);
+        const step = titleCase((task.plan || []).find((s) => s.status !== "completed")?.step_id || "finishing");
+        status.textContent = `Step: ${step} · ${secs}s` + (secs > 15 && step === "Parse" ? " (reading your request with the AI model can take 1-2 minutes)" : "");
         if (["awaiting_approval", "failed", "approved", "rejected", "edited"].includes(task.status)) break;
         await new Promise((r) => setTimeout(r, 1200));
       }
@@ -720,7 +727,8 @@ async function aiPlanner() {
   return h("div", { class: "wrap page" },
     h("div", { class: "ai-hero stack" }, h("h1", {}, "Plan your stay with AI"),
       h("p", { class: "muted", style: "margin:0" }, "Describe your trip in your own words. A team of AI agents (matching, risk and fairness) compares every listing, debates, and recommends the best fit."),
-      text, h("div", { class: "grid2", style: "max-width:520px" }, h("label", { class: "field" }, h("span", {}, "Check-in"), aiCi), h("label", { class: "field" }, h("span", {}, "Checkout"), aiCo)),
+      text, h("div", { class: "grid3", style: "max-width:720px" }, h("label", { class: "field" }, h("span", {}, "Check-in"), aiCi), h("label", { class: "field" }, h("span", {}, "Checkout"), aiCo),
+        h("label", { class: "field" }, h("span", {}, "Max per night ($)"), aiMax)),
       h("div", { class: "examples" }, AI_EXAMPLES.map((x) => h("button", { class: "chip", onclick: () => { text.value = x; } }, x))), h("div", {}, go)),
     out);
 }

@@ -94,14 +94,52 @@ const uuid = () => {
 };
 
 // ------------------------------------------------------------------ state + API
-const state = { me: null, mode: "guest", saved: new Set(), props: new Map(), people: new Map(), hosts: new Map() };
+const state = { me: null, mode: "guest", saved: new Set(), props: new Map(), people: new Map(), hosts: new Map(), unread: new Set(), openConv: null };
 try { state.mode = localStorage.getItem("roam-mode") || "guest"; } catch (_) { /* storage blocked */ }
 const isHostMode = () => state.mode === "host" && state.me && state.me.host_id;
 function setMode(mode) {
   state.mode = mode;
   try { localStorage.setItem("roam-mode", mode); } catch (_) { /* ignore */ }
   connectLive();
+  state.unread = new Set(); checkUnread();
 }
+
+// ---- unread messages: a dot on Inbox / Messages until the conversation is opened.
+// "Seen" = the newest received message time per conversation, kept in this browser per account and mode.
+// The first check in a browser counts everything already there as seen, so only new messages light the dot.
+const seenMem = {};
+const seenKey = () => (state.me ? `roam-seen:${state.me.account_id}:${state.mode}` : "");
+function loadSeen() {
+  const k = seenKey();
+  if (seenMem[k]) return seenMem[k];
+  try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v) seenMem[k] = v; return v; } catch (_) { return null; }
+}
+function saveSeen(seen) {
+  const k = seenKey(); seenMem[k] = seen;
+  try { localStorage.setItem(k, JSON.stringify(seen)); } catch (_) { /* in-memory only */ }
+}
+function markSeen(cid, ts) {
+  if (!state.me) return;
+  const seen = loadSeen() || {};
+  if (ts && (seen[cid] || "") < ts) { seen[cid] = ts; saveSeen(seen); }
+  if (state.unread.delete(cid)) renderHeader();
+}
+async function checkUnread() {
+  const k = seenKey();
+  if (!k) { state.unread = new Set(); return; }
+  try {
+    const r = await api("platform", "/messages/latestIncoming", { page_size: 50 });
+    if (k !== seenKey()) return;   // logged out or switched mode meanwhile
+    let seen = loadSeen();
+    if (!seen) { seen = {}; r.items.forEach((i) => { seen[i.conversation_id] = i.created_datetime; }); saveSeen(seen); }
+    r.items.forEach((i) => { if (i.conversation_id === state.openConv && (seen[i.conversation_id] || "") < i.created_datetime) { seen[i.conversation_id] = i.created_datetime; saveSeen(seen); } });
+    const next = new Set(r.items.filter((i) => i.created_datetime > (seen[i.conversation_id] || "")).map((i) => i.conversation_id));
+    const changed = [...next].sort().join() !== [...state.unread].sort().join();
+    state.unread = next;
+    if (changed) renderHeader();
+  } catch (_) { /* the dot is optional */ }
+}
+setInterval(() => { if (!document.hidden) checkUnread(); }, 8000);
 
 class ApiError extends Error {
   constructor(status, body) {
@@ -142,7 +180,7 @@ async function loadMe() {
 }
 // Small bits of context for the header: the guest's next trip, and whether a host has requests waiting.
 async function refreshContext() {
-  state.nextTrip = null; state.hostWaiting = false;
+  state.nextTrip = null; state.hostWaiting = false; state.unread = new Set();
   if (!state.me) return;
   try {
     if (state.me.guest_id) {
@@ -156,6 +194,7 @@ async function refreshContext() {
     }
   } catch (_) { /* context is optional */ }
   renderHeader();
+  checkUnread();
 }
 async function getProperty(id) {
   if (state.props.has(id) && state.props.get(id).location) return state.props.get(id);
@@ -317,7 +356,7 @@ function renderHeader() {
   const hostHere = (href) => location.hash === href || (href !== "#/hosting" && location.hash.startsWith(href)) || (href === "#/hosting/reservations" && location.hash.startsWith("#/trips/"));
   const center = host
     ? h("nav", { class: "quick host-nav", "aria-label": "Hosting" }, HOST_NAV.map(([href, label, ic], i) =>
-        h("a", { href, class: "qbtn" + (hostHere(href) ? " on" : "") + (i === 1 && state.hostWaiting ? " dot" : ""), title: label },
+        h("a", { href, class: "qbtn" + (hostHere(href) ? " on" : "") + ((i === 1 && state.hostWaiting) || (href === "#/inbox" && state.unread.size) ? " dot" : ""), title: label },
           h("span", { class: "qic" }, icon(ic)), h("span", { class: "qlbl" }, label))))
     : (onExplore ? h("span") : contextPill(me));
   const menu = h("div", { class: "dropdown", hidden: true });
@@ -374,7 +413,7 @@ function quickNav(me, host) {
   if (!me || host || !me.guest_id) return null;
   const items = [["#/trips", "Trips", "trips"], ["#/wishlists", "Wishlist", "heartline"], ["#/inbox", "Messages", "chat"], ["#/ai", "Plan with AI", "compass"]];
   return h("nav", { class: "quick", "aria-label": "Your travel" }, items.map(([href, label, ic]) =>
-    h("a", { class: "qbtn" + (isHere(href) ? " on" : "") + (ic === "compass" ? " ai" : "") + (ic === "heartline" ? " wish" : ""), href, title: label },
+    h("a", { class: "qbtn" + (isHere(href) ? " on" : "") + (ic === "compass" ? " ai" : "") + (ic === "heartline" ? " wish" : "") + (href === "#/inbox" && state.unread.size ? " dot" : ""), href, title: label },
       h("span", { class: "qic" }, icon(ic)), h("span", { class: "qlbl" }, label))));
 }
 // Bottom tab bar on phones / narrow windows, for guests and hosts.
@@ -385,7 +424,7 @@ function renderTabbar(me, host) {
     ? [["#/hosting", "Dashboard", "today"], ["#/hosting/reservations", "Bookings", "trips"], ["#/hosting/listings", "Listings", "listings"], ["#/inbox", "Inbox", "chat"], ["#/hosting/insights", "Analytics", "chart"]]
     : me ? [["#/", "Explore", "search"], ["#/wishlists", "Wishlist", "heartline"], ["#/trips", "Trips", "trips"], ["#/inbox", "Messages", "chat"], ["#/account", "Profile", "user"]]
       : [["#/", "Explore", "search"], ["#/ai", "Plan with AI", "compass"]];
-  put(bar, items.map(([href, label, ic]) => h("a", { href, class: (href === "#/" ? (/^#\/(s\b|$)/.test(location.hash) || location.hash === "" ) : isHere(href)) ? "on" : "" }, icon(ic), h("span", {}, label))),
+  put(bar, items.map(([href, label, ic]) => h("a", { href, class: (href === "#/" ? (/^#\/(s\b|$)/.test(location.hash) || location.hash === "" ) : isHere(href)) ? "on" : "" }, icon(ic, href === "#/inbox" && state.unread.size ? "tdot" : ""), h("span", {}, label))),
     me ? null : h("a", { href: "#", onclick: (e) => { e.preventDefault(); openAuth("login"); } }, icon("user"), h("span", {}, "Log in")));
 }
 

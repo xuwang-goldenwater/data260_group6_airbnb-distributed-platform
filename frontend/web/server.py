@@ -63,7 +63,7 @@ ALLOWED: dict[str, list[tuple[str, re.Pattern[str]]]] = {
                 ("POST", re.compile(r"/availability/(block|unblock|list)")),
                 ("POST", re.compile(r"/dashboards/(guest|host)"))],
     "review": [("POST", re.compile(r"/reviews/(byProperty|create|prompts|respond)"))],
-    "platform": [("POST", re.compile(r"/(threads/(open|byUser|get)|messages/(list|send))"))],
+    "platform": [("POST", re.compile(r"/(threads/(open|byUser|get)|messages/(list|send|latestIncoming))"))],
     "ai": [("POST", re.compile(r"/ai/requests")), ("GET", re.compile(rf"/ai/(tasks|results)/{_ID}")),
            ("POST", re.compile(rf"/ai/results/{_ID}/(approve|edit|reject)"))],
 }

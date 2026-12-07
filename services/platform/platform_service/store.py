@@ -19,6 +19,7 @@ def initialize(db):
                              partialFilterExpression={'http_key': {'$type': 'string'}})
     db.messages.create_index([('conversation_id', 1), ('created_datetime', 1), ('message_id', 1)])
     db.messages.create_index('publish_pending')
+    db.messages.create_index([('recipient_id', 1), ('created_datetime', -1)])
     db.conversations.create_index('reservation_id', unique=True)
     db.reviews.create_index('reservation_id', unique=True)
     db.reviews.create_index([('property_id', 1), ('created_datetime', -1)])

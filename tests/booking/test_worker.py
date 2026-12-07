@@ -120,3 +120,66 @@ def test_worker_validates_published_events(client, auth, worker, producer):
     _requested_event(client, auth, producer)
     run_worker_on_requested(worker, producer)
     assert {t for t, _, _ in producer.sent} == {"booking.requested", "booking.updated", "property.availability.updated"}
+
+
+class _FatalError:
+    def fatal(self):
+        return True
+
+    def code(self):
+        return -150
+
+    def __str__(self):
+        return "Static consumer fenced by other consumer with same group.instance.id"
+
+
+class _Msg:
+    def error(self):
+        return _FatalError()
+
+
+class _Stop(Exception):
+    pass
+
+
+class _FakeConsumer:
+    """First consumer reports a fatal error (as after a long host sleep); the second ends the loop."""
+
+    def __init__(self, fatal):
+        self.fatal, self.closed, self.subscribed = fatal, False, False
+
+    def subscribe(self, topics, **_kw):
+        self.subscribed = True
+
+    def poll(self, _timeout):
+        if self.fatal:
+            return _Msg()
+        raise _Stop
+
+    def close(self):
+        self.closed = True
+
+
+def test_fatal_kafka_error_recreates_the_consumer(worker, monkeypatch):
+    import pytest
+    import signal
+    import booking_worker.worker as wmod
+
+    made = []
+
+    def new_consumer():
+        c = _FakeConsumer(fatal=not made)
+        made.append(c)
+        return c
+
+    monkeypatch.setattr(worker, "_new_consumer", new_consumer)
+    monkeypatch.setattr(wmod.time, "sleep", lambda _s: None)
+    old_term, old_int = signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGINT)
+    try:
+        with pytest.raises(_Stop):
+            worker.run()
+    finally:
+        signal.signal(signal.SIGTERM, old_term)
+        signal.signal(signal.SIGINT, old_int)
+    assert len(made) == 2                      # a fresh consumer replaced the fenced one
+    assert made[0].closed and made[1].subscribed and made[1].closed

@@ -151,8 +151,8 @@ class BookingWorker:
         return Outcome("held" if to_status == "pending_host" else "rejected", after, hist)   # step 9 COMMIT done
 
     # ------------------------------------------------------------------ Kafka loop
-    def run(self) -> None:
-        consumer = Consumer({
+    def _new_consumer(self) -> Consumer:
+        return Consumer({
             "bootstrap.servers": self.s.kafka_bootstrap,
             "group.id": self.group,
             "group.instance.id": self.s.worker_id,          # static membership: a restart rejoins without rebalance
@@ -164,6 +164,9 @@ class BookingWorker:
             "partition.assignment.strategy": "cooperative-sticky",
             "fetch.wait.max.ms": 50,
         })
+
+    def run(self) -> None:
+        consumer = self._new_consumer()
         stopping = {"flag": False}
 
         def _stop(signum, _frame):
@@ -188,6 +191,19 @@ class BookingWorker:
                 if msg is None:
                     continue
                 if msg.error():
+                    if msg.error().fatal():
+                        # The consumer instance is unusable (e.g. "static consumer fenced" after the host slept past
+                        # session.timeout.ms). Build a fresh one and rejoin; nothing is lost because offsets are only
+                        # committed after a record is fully processed, and redeliveries hit processed_events.
+                        log.error("fatal kafka error, recreating consumer: %s", msg.error())
+                        try:
+                            consumer.close()
+                        except Exception:  # noqa: BLE001 - closing a fenced consumer may itself fail
+                            pass
+                        time.sleep(2.0)
+                        consumer = self._new_consumer()
+                        consumer.subscribe([events.T_REQUESTED], on_assign=on_assign, on_revoke=on_revoke)
+                        continue
                     if msg.error().code() != KafkaError._PARTITION_EOF:
                         log.warning("kafka error: %s", msg.error())
                     continue

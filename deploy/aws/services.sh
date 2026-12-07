@@ -29,6 +29,7 @@ airbnb-platform-worker|.|.:services/platform|$ROOT_PY -m platform_service.worker
 airbnb-ai-api|.|services/ai|$ROOT_PY -m uvicorn ai_api.app:app --host 0.0.0.0 --port 8005
 airbnb-ai-chair|.|services/ai|$ROOT_PY -m ai_workers.chair_worker
 airbnb-ai-agent@|.|services/ai|$ROOT_PY -m ai_workers.agent_worker %i
+airbnb-web|.|.|$ROOT_PY frontend/web/server.py --host 0.0.0.0 --port 80
 EOF
 )
 
@@ -57,6 +58,7 @@ while IFS='|' read -r name dir pypath cmd; do
     *@) logname="$logname-%i" ;;
   esac
   [ "$name" = "airbnb-booking-worker@" ] && extra="Environment=WORKER_ID=worker-%i"
+  [ "$name" = "airbnb-web" ] && extra="AmbientCapabilities=CAP_NET_BIND_SERVICE"   # port 80 without running as root
   cat > "/etc/systemd/system/$name.service" <<EOF
 [Unit]
 Description=Airbnb group 6: $name
@@ -95,7 +97,7 @@ EOF
 INSTANCES="airbnb-user-api airbnb-property-api airbnb-property-outbox airbnb-property-ratings airbnb-property-cache
 airbnb-ui airbnb-booking-api airbnb-booking-worker@1 airbnb-booking-worker@2 airbnb-review-api airbnb-platform-api
 airbnb-platform-worker airbnb-ai-api airbnb-ai-chair airbnb-ai-agent@parser airbnb-ai-agent@matching
-airbnb-ai-agent@risk airbnb-ai-agent@fairness"
+airbnb-ai-agent@risk airbnb-ai-agent@fairness airbnb-web"
 systemctl daemon-reload
 systemctl enable --now airbnb-infra >/dev/null 2>&1
 # shellcheck disable=SC2086

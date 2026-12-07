@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs on YOUR laptop with a working AWS CLI (`aws sts get-caller-identity` must succeed).
 #
-#   bash deploy/aws/launch.sh up [--type t3.xlarge] [--branch main] [--ollama] [--profile NAME]
+#   bash deploy/aws/launch.sh up [--type t3.medium] [--branch main] [--ollama] [--profile NAME]
 #   bash deploy/aws/launch.sh allow 203.0.113.7/32   # open the app ports to another IP (demo room)
 #   bash deploy/aws/launch.sh info                   # public IP, state, URLs
 #   bash deploy/aws/launch.sh stop | start           # pause billing for compute / resume (IP changes)
@@ -15,7 +15,7 @@ NAME=airbnb-group6
 KEY=${KEY:-airbnb-group6}
 KEY_FILE=$HOME/.ssh/$KEY.pem
 SG_NAME=airbnb-group6-sg
-PORTS="22 8001 8002 8003 8004 8005 8006"
+PORTS="22 80 8001 8002 8003 8004 8005 8006"
 REGION=${AWS_REGION:-$(aws configure get region || true)}
 REGION=${REGION:-us-east-1}
 AWS="aws --region $REGION --output text"
@@ -39,6 +39,7 @@ info() {
 instance  $id ($state) in $REGION
 ssh       ssh -i $KEY_FILE ubuntu@$ip
 progress  ssh -i $KEY_FILE ubuntu@$ip tail -f /var/log/airbnb-bootstrap.log   (first boot: ~10 min)
+website   http://$ip/   (Roam: guest + host site)
 UIs       http://$ip:8002/ui (booking)   http://$ip:8004/reviews/ui   http://$ip:8005/ai/panel
           http://$ip:8005/ai/dashboard   http://$ip:8006/platform    API docs: http://$ip:800[1-6]/docs
 client    ssh -i $KEY_FILE -N -L 8007:127.0.0.1:8007 ubuntu@$ip   then open http://127.0.0.1:8007
@@ -48,7 +49,7 @@ EOF
 cmd=${1:-info}; shift || true
 case "$cmd" in
   up)
-    TYPE=t3.xlarge BRANCH=main OLLAMA=0 PROFILE=""
+    TYPE=${INSTANCE_TYPE:-t3.medium} BRANCH=main OLLAMA=0 PROFILE=""   # the course account allows t3.medium only
     while [ $# -gt 0 ]; do case "$1" in
       --type) TYPE=$2; shift 2 ;; --branch) BRANCH=$2; shift 2 ;;
       --ollama) OLLAMA=1; shift ;; --profile) PROFILE=$2; shift 2 ;;
@@ -58,6 +59,7 @@ case "$cmd" in
 
     if ! $AWS ec2 describe-key-pairs --key-names "$KEY" >/dev/null 2>&1; then
       [ -e "$KEY_FILE" ] && { echo "$KEY_FILE exists but key pair $KEY is not in $REGION; set KEY=another-name"; exit 1; }
+      mkdir -p "$(dirname "$KEY_FILE")" && chmod 700 "$(dirname "$KEY_FILE")"
       $AWS ec2 create-key-pair --key-name "$KEY" --query KeyMaterial > "$KEY_FILE"; chmod 400 "$KEY_FILE"
       echo "created key pair $KEY -> $KEY_FILE (share it privately with whoever demos)"
     fi

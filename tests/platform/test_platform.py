@@ -99,6 +99,19 @@ def test_latest_incoming_returns_newest_received_message_per_conversation(ctx):
     assert conv['conversation_id'] not in {r['conversation_id'] for r in sent_only if r['sender_id'] == 'guest-1001'}
     assert client.post('/messages/latestIncoming', json={}).status_code == 401
 
+def test_threads_by_user_lists_newest_conversations_first(ctx):
+    db, client = ctx
+    host = db.conversations.find_one({'guest_id': 'guest-1001'})['host_id']
+    for i in range(60):   # more than one page of older threads that sort first by id
+        db.conversations.insert_one({'conversation_id': f'conv-0000-old-{i:02d}', 'reservation_id': f'res-old-{i:02d}',
+                                     'guest_id': f'guest-9{i:03d}', 'host_id': host, 'created_datetime': '2020-01-01T00:00:00Z'})
+    db.conversations.insert_one({'conversation_id': 'conv-res-zzz-newest', 'reservation_id': 'res-zzz-newest',
+                                 'guest_id': 'guest-1001', 'host_id': host, 'created_datetime': '2030-01-01T00:00:00Z'})
+    first = client.post('/threads/byUser', json={'page': 1, 'page_size': 50}, headers=auth(host, 'host')).json()
+    assert first['items'][0]['conversation_id'] == 'conv-res-zzz-newest'
+    stamps = [t['created_datetime'] for t in first['items']]
+    assert stamps == sorted(stamps, reverse=True)
+
 def test_outbox_failure_remains_pending(ctx):
     db, _ = ctx
     db.messages.insert_one({'message_id': 'pending', 'conversation_id': 'c', 'event': {}, 'publish_pending': True})
